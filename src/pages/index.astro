@@ -3,22 +3,23 @@ import Base from "../layouts/Base.astro";
 import FridgeDrawing from "../components/FridgeDrawing.astro";
 import Publication from "../components/Publication.astro";
 import { publications } from "../data/publications";
+import { preprints } from "../data/preprints";
 import { site } from "../data/site";
 ---
 
-<Base description="Amit Rohan Rajapurohita is a PhD student in Applied Physics at Cornell University working on nitride superconductor-semiconductor devices, resonators, Josephson junctions and qubits.">
+<Base description="Amit Rohan Rajapurohita is a PhD candidate in Applied Physics at Cornell University working on nitride superconductor-semiconductor devices, resonators, Josephson junctions and qubits.">
   <div class="hero">
     <div>
       <h1>{site.name}</h1>
-      <p class="role">PhD student in Applied Physics, Cornell University</p>
+      <p class="role">PhD candidate in Applied and Engineering Physics, Cornell University</p>
       <p class="lede">
         I fabricate and measure superconductor–semiconductor devices, mostly from nitride materials
         grown by molecular beam epitaxy. The long-term goal is a transmon qubit made from nitrides.
       </p>
       <p>
         I work in the <a href={site.lab}>Jena-Xing Lab</a> with
-        <a href={site.advisor}>Prof. Debdeep Jena</a>. My part runs from nanofabrication to
-        DC and RF measurements at 10 mK.
+        <a href={site.advisor}>Prof. Debdeep Jena</a>, where I set up our dilution refrigerator and its instruments.
+        My work runs from nanofabrication to DC and RF measurements at 8 mK.
       </p>
       <p class="links">
         <a href={`mailto:${site.email}`}>{site.email}</a>
@@ -27,9 +28,9 @@ import { site } from "../data/site";
         <a href={site.linkedin}>LinkedIn</a>
       </p>
     </div>
-    <a class="fridge-link" href="/projects#fridge">
+    <a class="fridge-link" href="/projects#lab">
       <FridgeDrawing />
-      <span>See inside the fridge</span>
+      <span>Walk into the lab</span>
     </a>
   </div>
 
@@ -38,15 +39,15 @@ import { site } from "../data/site";
     <div class="topics">
       <div>
         <h3><a href="/projects#resonators">Loss in superconducting resonators</a></h3>
-        <p>How the choice of substrate limits the quality of niobium resonators.</p>
+        <p>What limits the quality of tantalum and nitride resonators, down to a single photon.</p>
       </div>
       <div>
-        <h3><a href="/projects#nitride-qubits">Nitride Josephson junctions and qubits</a></h3>
-        <p>Crystalline nitride superconductors, on the way to a nitride transmon.</p>
+        <h3><a href="/projects#junctions">Nitride Josephson junctions and qubits</a></h3>
+        <p>All-epitaxial tunnel junctions, on the way to a single-crystal nitride transmon.</p>
       </div>
       <div>
-        <h3><a href="/projects#jjfet">Superconductor–semiconductor amplifiers</a></h3>
-        <p>Niobium nitride on gallium nitride, for low-noise amplifiers that work in the cold.</p>
+        <h3><a href="/projects#jjfet">Josephson field-effect transistors</a></h3>
+        <p>Superconducting niobium nitride contacting the electron gas in gallium nitride.</p>
       </div>
     </div>
   </section>
@@ -54,7 +55,7 @@ import { site } from "../data/site";
   <section class="section" aria-labelledby="pubs-h">
     <h2 id="pubs-h">Recent publications</h2>
     <div>
-      <ul class="pubs">{publications.slice(0, 3).map((p) => <Publication pub={p} />)}</ul>
+      <ul class="pubs">{[...preprints.slice(0, 2), publications[0]].map((p) => <Publication pub={p} />)}</ul>
       <p><a href="/publications">All publications and talks</a></p>
     </div>
   </section>
@@ -65,7 +66,7 @@ import { site } from "../data/site";
       <div class="entry">
         <span class="when">2023 to now</span>
         <div>
-          <p><strong>PhD, Applied Physics</strong></p>
+          <p><strong>PhD, Applied and Engineering Physics</strong></p>
           <p class="meta">Cornell University</p>
         </div>
       </div>
@@ -86,9 +87,9 @@ import { site } from "../data/site";
 
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px 72px; align-items: center; padding: 36px 0 64px; }
-  .role { font: 400 1.125rem/1.4 var(--sans); color: var(--ink-2); margin: 12px 0 26px; }
-  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font: 400 1.0625rem/1.5 var(--sans); }
-  .fridge-link { display: block; text-align: center; font: 600 1rem/1.4 var(--sans); }
+  .role { font: 400 1.125rem/1.4 var(--font); color: var(--ink-2); margin: 12px 0 26px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font: 400 1.0625rem/1.5 var(--font); }
+  .fridge-link { display: block; text-align: center; font: 600 1rem/1.4 var(--font); }
   .fridge-link span { display: inline-block; margin-top: 14px; }
 
   .topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; }

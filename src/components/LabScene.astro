@@ -1,0 +1,303 @@
+---
+// The lab, drawn front-on. Every clickable thing is a <g class="thing" data-item>.
+// Cables carry data-links with the items they connect, so they light up together.
+import FridgeBody from "./FridgeBody.astro";
+import { items, FRIDGE, RACK, ROOM, units, type Rect } from "../data/lab";
+import { stages, CX, THICK } from "../data/fridge";
+
+/** Polyline with rounded corners. */
+const run = (pts: [number, number][], r = 12) => {
+  let d = `M${pts[0].join(" ")}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = pts[i], n = pts[i + 1];
+    if (!n) { d += `L${x} ${y}`; break; }
+    const [px, py] = pts[i - 1];
+    const a = Math.min(r, Math.hypot(x - px, y - py) / 2), b = Math.min(r, Math.hypot(n[0] - x, n[1] - y) / 2);
+    d += `L${x - Math.sign(x - px) * a} ${y - Math.sign(y - py) * a}Q${x} ${y} ${x + Math.sign(n[0] - x) * b} ${y + Math.sign(n[1] - y) * b}`;
+  }
+  return d;
+};
+const top = (x: number, y: number, w: number, d = 12, inset = 9) => `M${x} ${y}L${x + inset} ${y - d}H${x + w - inset}L${x + w} ${y}Z`;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+// Fridge top connections, in room units.
+const fx = (x: number) => FRIDGE.x + x * FRIDGE.s;
+const fy = (y: number) => FRIDGE.y + y * FRIDGE.s;
+const top0 = fy(36);
+const cables = [
+  { cls: "tube", links: "fridge ghs", d: run([[300, 330], [300, 88], [fx(CX), 88], [fx(CX), fy(16)]], 18) },
+  { cls: "hose", links: "fridge compressor", d: run([[96, 610], [96, 72], [fx(361), 72], [fx(361), fy(10)]], 16) },
+  { cls: "hose", links: "fridge compressor", d: run([[112, 610], [112, 82], [fx(375), 82], [fx(375), fy(10)]], 14) },
+  { cls: "thin", links: "fridge control", d: run([[466, 480], [466, 106], [fx(108), 106], [fx(108), fy(66)]]) },
+  { cls: "dcline", links: "fridge qswitch qsm", d: run([[1062, 250], [1062, 114], [fx(152), 114], [fx(152), top0]]) },
+  { cls: "rfline", links: "fridge vna qrc", d: run([[1080, 250], [1080, 106], [fx(188), 106], [fx(188), top0]]) },
+  { cls: "rfline", links: "fridge vna qrc mc", d: run([[1098, 250], [1098, 98], [fx(312), 98], [fx(312), top0]]) },
+  { cls: "thin", links: "fridge lnf", d: run([[1116, 250], [1116, 90], [fx(410), 90], [fx(410), fy(78)]]) },
+  { cls: "thin", links: "computer vna qrc qsm qswitch", d: run([[1230, 748], [1282, 748], [1282, 716], [1304, 716]], 8) },
+];
+
+const cans = [
+  { r: 134, top: stages[3].y, bottom: 814, fill: "fr-gold" },
+  { r: 163, top: stages[2].y, bottom: 822, fill: "can-in" },
+  { r: 180, top: stages[1].y, bottom: 830, fill: "can-in" },
+  { r: 197, top: stages[0].y, bottom: 840, fill: "can-out" },
+];
+const can = (c: (typeof cans)[number]) => {
+  const e = c.r * 0.15, y = c.top + THICK;
+  return `M${CX - c.r} ${y}A${c.r} ${e} 0 0 0 ${CX + c.r} ${y}V${c.bottom}A${c.r} ${e} 0 0 1 ${CX - c.r} ${c.bottom}Z`;
+};
+const ring = (c: (typeof cans)[number], y: number) => `M${CX - c.r - 5} ${y}v11A${c.r + 5} ${c.r * 0.15} 0 0 0 ${CX + c.r + 5} ${y + 11}v-11A${c.r + 5} ${c.r * 0.15} 0 0 1 ${CX - c.r - 5} ${y}Z`;
+
+const { vna, qrc, qsm, qswitch, lnf, mc } = units;
+const labels = [
+  { id: "compressor", x: 130, text: "Compressor" },
+  { id: "ghs", x: 305, text: "Gas handling" },
+  { id: "control", x: 466, text: "Control unit" },
+  { id: "fridge", x: 760, text: "Dilution refrigerator" },
+  { id: "rack", x: 1110, text: "Instrument rack" },
+  { id: "computer", x: 1418, text: "Lab computer" },
+];
+const slots = 10;
+---
+
+<svg class="scene" data-scene viewBox={`${ROOM.x} ${ROOM.y} ${ROOM.w} ${ROOM.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cab" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color:var(--cab-hi)" /><stop offset="1" style="stop-color:var(--cab)" />
+    </linearGradient>
+    <linearGradient id="can-out" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color:var(--steel)" /><stop offset="0.3" style="stop-color:var(--steel-hi)" />
+      <stop offset="0.62" style="stop-color:var(--steel)" /><stop offset="1" style="stop-color:var(--steel-lo)" />
+    </linearGradient>
+    <linearGradient id="can-in" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color:var(--steel-lo)" /><stop offset="0.36" style="stop-color:var(--steel-hi)" />
+      <stop offset="1" style="stop-color:var(--steel-lo)" />
+    </linearGradient>
+  </defs>
+
+  {/* Room */}
+  <rect x="-1600" y="-1600" width="4800" height="2240" fill="var(--wall)" />
+  <rect x="-1600" y="640" width="4800" height="2400" fill="var(--floor)" />
+  <rect x="-1600" y="632" width="4800" height="8" fill="var(--cab-lo)" />
+
+  <g class="decor">
+    <rect class="tray" x="60" y="122" width="1100" height="9" rx="2" />
+    {range(12).map((i) => <path class="hang" d={`M${100 + i * 92} 60V122`} />)}
+    <rect class="board" x="1292" y="196" width="252" height="164" rx="4" />
+    {/* Transmon levels, as they end up on every whiteboard */}
+    <path class="ink" d="M1318 236C1344 236 1356 326 1418 326S1492 236 1518 236" />
+    <path class="ink lvl" d="M1385 310H1451M1370 288H1466M1361 269H1475M1353 253H1483" />
+  </g>
+
+  <g class="cables">
+    {cables.map((c) => <path class={`cable ${c.cls}`} data-links={c.links} d={c.d} />)}
+  </g>
+
+  {/* Pulse tube compressor */}
+  <g class="thing" data-item="compressor">
+    <ellipse class="shade" cx="130" cy="776" rx="86" ry="10" />
+    <path d={top(60, 610, 140)} fill="var(--cab-hi)" class="edge" />
+    <rect class="edge" x="60" y="610" width="140" height="158" rx="3" fill="url(#cab)" />
+    <rect x="74" y="624" width="112" height="40" rx="2" fill="var(--dark)" />
+    <circle cx="96" cy="644" r="12" fill="var(--print)" /><path d="M96 644l6-7" stroke="var(--dark-lo)" stroke-width="2" />
+    <rect x="118" y="636" width="38" height="16" rx="1" fill="var(--dark-lo)" /><circle class="led" cx="172" cy="644" r="4" />
+    {range(8).map((i) => <path class="vent" d={`M78 ${682 + i * 9}H182`} />)}
+    <rect x="88" y="600" width="12" height="12" fill="var(--steel-lo)" /><rect x="106" y="600" width="12" height="12" fill="var(--steel-lo)" />
+    <rect class="halo" x="50" y="590" width="160" height="186" rx="6" />
+  </g>
+
+  {/* Gas handling system: flow schematic on the front */}
+  <g class="thing" data-item="ghs">
+    <ellipse class="shade" cx="305" cy="776" rx="106" ry="11" />
+    <path d={top(215, 332, 180)} fill="var(--cab-hi)" class="edge" />
+    <rect class="edge" x="215" y="332" width="180" height="434" rx="3" fill="url(#cab)" />
+    <rect x="229" y="348" width="152" height="214" rx="3" fill="var(--dark)" />
+    <path class="flow" d="M247 376H363V430H247V484H363V536H247V376M305 376V430M305 484V536M247 457H229M363 457H381" />
+    {[[276, 376], [334, 376], [276, 430], [334, 430], [276, 484], [334, 484], [276, 536], [334, 536]].map(([x, y], i) => (
+      <g><circle cx={x} cy={y} r="8" fill="var(--dark-lo)" stroke="var(--print)" stroke-width="1.5" /><circle class:list={["led", { off: i % 3 === 1 }]} cx={x} cy={y} r="4" /></g>
+    ))}
+    {[[305, 403], [305, 510]].map(([x, y]) => <g><circle cx={x} cy={y} r="13" fill="var(--dark-hi)" stroke="var(--print)" stroke-width="1.5" /><path d={`M${x - 6} ${y + 7}L${x} ${y - 9}L${x + 6} ${y + 7}`} fill="none" stroke="var(--print)" stroke-width="1.5" /></g>)}
+    <rect class="edge" x="229" y="576" width="73" height="176" rx="2" fill="var(--cab)" /><rect class="edge" x="308" y="576" width="73" height="176" rx="2" fill="var(--cab)" />
+    {range(6).map((i) => <path class="vent" d={`M240 ${692 + i * 9}H291M319 ${692 + i * 9}H370`} />)}
+    <rect x="294" y="640" width="3" height="26" fill="var(--line)" /><rect x="313" y="640" width="3" height="26" fill="var(--line)" />
+    <rect class="halo" x="205" y="312" width="200" height="464" rx="6" />
+  </g>
+
+  {/* Control unit: thermometers and heaters */}
+  <g class="thing" data-item="control">
+    <ellipse class="shade" cx="466" cy="776" rx="66" ry="9" />
+    <path d={top(412, 482, 108)} fill="var(--cab-hi)" class="edge" />
+    <rect class="edge" x="412" y="482" width="108" height="284" rx="3" fill="url(#cab)" />
+    <rect x="422" y="494" width="88" height="82" rx="3" fill="var(--dark-lo)" />
+    {[["50K", 58], ["4K", 40], ["Still", 27], ["MXC", 12]].map(([t, w], i) => (
+      <g><text class="scr" x="428" y={511 + i * 18}>{t}</text><rect x="452" y={504 + i * 18} width={w} height="7" rx="1" style={`fill:var(${i < 2 ? "--t-warm" : "--t-cold"})`} /></g>
+    ))}
+    {[0, 1, 2].map((k) => (
+      <g><rect class="edge" x="422" y={588 + k * 42} width="88" height="34" rx="2" fill="var(--dark)" /><circle cx="438" cy={605 + k * 42} r="7" fill="var(--steel)" /><circle class="led" cx="498" cy={605 + k * 42} r="3.5" /><rect x="454" y={599 + k * 42} width="32" height="12" rx="1" fill="var(--dark-lo)" /></g>
+    ))}
+    {range(4).map((i) => <path class="vent" d={`M428 ${724 + i * 9}H504`} />)}
+    <rect class="halo" x="402" y="462" width="128" height="314" rx="6" />
+  </g>
+
+  {/* Fridge, in its frame */}
+  <g class="thing" data-item="fridge">
+    <ellipse class="shade" cx="760" cy="788" rx="176" ry="15" />
+    <g class="posts">
+      <rect x="596" y="236" width="328" height="17" /><rect x="596" y="236" width="15" height="550" /><rect x="909" y="236" width="15" height="550" />
+      <rect x="596" y="756" width="328" height="10" /><rect x="586" y="780" width="36" height="9" rx="2" /><rect x="898" y="780" width="36" height="9" rx="2" />
+    </g>
+    <g transform={`translate(${FRIDGE.x} ${FRIDGE.y}) scale(${FRIDGE.s})`}>
+      <FridgeBody />
+      <g class="cans">
+        {cans.map((c, i) => (
+          <g class="can" style={`--i:${cans.length - 1 - i}`}>
+            <path d={can(c)} fill={`url(#${c.fill})`} />
+            <path d={ring(c, c.top + THICK + (i === 3 ? 260 : 150))} fill={`url(#${c.fill})`} class="seam" />
+          </g>
+        ))}
+      </g>
+      <g class="leaders">
+        {stages.map((s) => <path d={`M${CX + s.rx + 4} ${s.y + THICK / 2}H464`} />)}
+      </g>
+    </g>
+    <rect class="halo" x="580" y="170" width="360" height="626" rx="6" />
+  </g>
+
+  {/* Instrument rack */}
+  <g class="rack">
+    <ellipse class="shade" cx="1110" cy="798" rx="140" ry="12" />
+    <path d={top(RACK.x, RACK.y, RACK.w)} fill="var(--dark-hi)" />
+    <rect x={RACK.x} y={RACK.y} width={RACK.w} height={RACK.h} rx="3" fill="var(--dark-hi)" />
+    <rect x={RACK.x + 13} y={RACK.y + 12} width={RACK.w - 26} height={RACK.h - 30} fill="var(--dark-lo)" />
+    {range(26).map((i) => <path d={`M996 ${270 + i * 19}h3M1221 ${270 + i * 19}h3`} stroke="var(--dark-lo)" stroke-width="4" />)}
+    <rect x="1005" y="724" width="210" height="44" fill="var(--dark)" />
+    {range(4).map((i) => <path class="vent" d={`M1020 ${733 + i * 9}H1200`} />)}
+    <rect x="1005" y="714" width="210" height="5" fill="var(--steel-lo)" />
+  </g>
+
+  <g class="thing unit" data-item="vna">
+    <rect x={vna.x} y={vna.y} width={vna.w} height={vna.h} rx="3" fill="var(--steel)" />
+    <rect x={vna.x + 7} y={vna.y + 7} width={vna.w - 14} height={vna.h - 14} rx="2" fill="var(--steel-hi)" />
+    <text class="name dk" x={vna.x + 17} y={vna.y + 26}>Copper Mountain</text>
+    <text class="tiny dk" x={vna.x + 17} y={vna.y + 40}>2-port VNA</text>
+    <circle class="led" cx={vna.x + 21} cy={vna.y + 54} r="3.5" /><circle class="led off" cx={vna.x + 33} cy={vna.y + 54} r="3.5" />
+    {[1, 2].map((p) => (
+      <g><circle cx={vna.x + 96 + p * 40} cy={vna.y + 34} r="14" fill="var(--steel-lo)" /><circle cx={vna.x + 96 + p * 40} cy={vna.y + 34} r="9" fill="var(--gold)" /><circle cx={vna.x + 96 + p * 40} cy={vna.y + 34} r="3" fill="var(--dark-lo)" />
+        <text class="tiny dk" text-anchor="middle" x={vna.x + 96 + p * 40} y={vna.y + 61}>{p}</text></g>
+    ))}
+    <rect class="halo" x={vna.x - 3} y={vna.y - 3} width={vna.w + 6} height={vna.h + 6} rx="4" />
+  </g>
+
+  {[{ id: "qrc", u: qrc, at: 3, n: 8 }, { id: "qsm", u: qsm, at: 5, n: 8 }].map(({ id, u, at, n }) => {
+    const w = (u.w - 24) / slots;
+    return (
+      <g class="thing unit" data-item={id}>
+        <rect x={u.x} y={u.y} width={u.w} height={u.h} rx="3" fill="var(--dark)" />
+        <text class="name" x={u.x + 12} y={u.y + 16}>Qblox</text>
+        <text class="name" x={u.x + u.w - 12} y={u.y + 16} text-anchor="end">{id.toUpperCase()}</text>
+        {range(slots).map((k) => (
+          <rect x={u.x + 12 + k * w + 1} y={u.y + 23} width={w - 2} height={u.h - 31} rx="1.5" fill={k === at ? "var(--accent)" : "var(--dark-hi)"} />
+        ))}
+        {range(n).map((k) => (
+          <g>
+            <circle cx={u.x + 12 + (at + 0.5) * w} cy={u.y + 29 + k * 6.4} r="2.7" fill={id === "qrc" ? "var(--gold-hi)" : "var(--steel-hi)"} />
+          </g>
+        ))}
+        {range(slots).filter((k) => k !== at).map((k) => <circle cx={u.x + 12 + (k + 0.5) * w} cy={u.y + 30} r="1.8" fill="var(--dark-lo)" />)}
+        <rect class="halo" x={u.x - 3} y={u.y - 3} width={u.w + 6} height={u.h + 6} rx="4" />
+      </g>
+    );
+  })}
+
+  <g class="thing unit" data-item="qswitch">
+    <rect x={qswitch.x} y={qswitch.y} width={qswitch.w} height={qswitch.h} rx="3" fill="var(--dark)" />
+    <text class="name" x={qswitch.x + 12} y={qswitch.y + 17}>QSwitch</text>
+    <circle class="led" cx={qswitch.x + 196} cy={qswitch.y + 13} r="3.5" />
+    {[0, 1].map((k) => (
+      <g>
+        <circle cx={qswitch.x + 27 + k * 38} cy={qswitch.y + 41} r="14" fill="var(--steel)" /><circle cx={qswitch.x + 27 + k * 38} cy={qswitch.y + 41} r="10" fill="var(--dark-lo)" />
+        {range(8).map((p) => <circle cx={qswitch.x + 27 + k * 38 + 6 * Math.cos((p * Math.PI) / 4)} cy={qswitch.y + 41 + 6 * Math.sin((p * Math.PI) / 4)} r="1.2" fill="var(--gold-hi)" />)}
+      </g>
+    ))}
+    {range(8).map((k) => (
+      <g><circle cx={qswitch.x + 102 + (k % 4) * 27} cy={qswitch.y + 28 + Math.floor(k / 4) * 22} r="7.5" fill="var(--steel)" /><circle cx={qswitch.x + 102 + (k % 4) * 27} cy={qswitch.y + 28 + Math.floor(k / 4) * 22} r="2.4" fill="var(--dark-lo)" /></g>
+    ))}
+    <rect class="halo" x={qswitch.x - 3} y={qswitch.y - 3} width={qswitch.w + 6} height={qswitch.h + 6} rx="4" />
+  </g>
+
+  {[{ id: "lnf", u: lnf, name: "LNF", sub: "HEMT bias" }, { id: "mc", u: mc, name: "Mini-Circuits", sub: "Amplifier supply" }].map(({ id, u, name, sub }, i) => (
+    <g class="thing unit" data-item={id}>
+      <rect x={u.x} y={u.y} width={u.w} height={u.h} rx="3" fill={i ? "var(--dark-hi)" : "var(--steel-hi)"} />
+      <text class:list={["name", { dk: !i }]} x={u.x + 9} y={u.y + 17}>{name}</text>
+      <text class:list={["tiny", { dk: !i }]} x={u.x + 9} y={u.y + 29}>{sub}</text>
+      {i === 0 ? (
+        <g><rect x={u.x + 9} y={u.y + 38} width="46" height="18" rx="2" fill="var(--dark-lo)" /><path d={`M${u.x + 14} ${u.y + 47}h36`} stroke="var(--led)" stroke-width="3" stroke-dasharray="6 4" />
+          <circle cx={u.x + 70} cy={u.y + 47} r="7" fill="var(--dark-hi)" /><circle class="led" cx={u.x + 88} cy={u.y + 47} r="3.5" /></g>
+      ) : (
+        <g><circle cx={u.x + 20} cy={u.y + 47} r="7" fill="var(--t-warm)" /><circle cx={u.x + 40} cy={u.y + 47} r="7" fill="var(--dark-lo)" />
+          <circle cx={u.x + 66} cy={u.y + 47} r="8" fill="var(--steel)" /><path d={`M${u.x + 66} ${u.y + 47}l4-6`} stroke="var(--dark-lo)" stroke-width="2" /><circle class="led" cx={u.x + 88} cy={u.y + 47} r="3.5" /></g>
+      )}
+      <rect class="halo" x={u.x - 3} y={u.y - 3} width={u.w + 6} height={u.h + 6} rx="4" />
+    </g>
+  ))}
+
+  {/* Desk and computer */}
+  <g class="thing" data-item="computer">
+    <ellipse class="shade" cx="1418" cy="792" rx="156" ry="10" />
+    <rect x="1284" y="604" width="10" height="184" fill="var(--steel-lo)" /><rect x="1542" y="604" width="10" height="184" fill="var(--steel-lo)" />
+    <rect class="edge" x="1304" y="652" width="62" height="132" rx="3" fill="var(--dark)" /><circle class="led" cx="1335" cy="668" r="4" />
+    {range(6).map((i) => <path class="vent" d={`M1314 ${720 + i * 9}H1356`} />)}
+    <path d={top(1272, 594, 292, 22, 16)} fill="var(--cab-hi)" class="edge" /><rect class="edge" x="1272" y="594" width="292" height="13" fill="var(--cab)" />
+    <path d="M1396 540h44l6 42h-56z" fill="var(--steel-lo)" /><ellipse cx="1418" cy="583" rx="42" ry="5" fill="var(--steel)" />
+    <rect x="1318" y="412" width="200" height="132" rx="5" fill="var(--dark)" /><rect x="1326" y="420" width="184" height="114" fill="var(--dark-lo)" />
+    <path d="M1342 436V518H1496" fill="none" stroke="var(--steel-lo)" stroke-width="1.5" />
+    <path class="trace" d="M1344 446C1396 447 1410 448 1416 498L1419 510L1422 498C1428 448 1442 447 1494 446" />
+    <text class="scr" x="1452" y="510">S21</text>
+    <path d="M1360 584h92l6 8h-104z" fill="var(--dark-hi)" /><ellipse cx="1482" cy="588" rx="9" ry="4" fill="var(--dark-hi)" />
+    <rect class="halo" x="1262" y="402" width="312" height="396" rx="6" />
+  </g>
+
+  <g class="labels">
+    {labels.map((l) => <text x={l.x} y="838" text-anchor="middle" data-label={l.id}>{l.text}</text>)}
+  </g>
+</svg>
+
+<style>
+  .scene { display: block; width: 100%; height: 100%; --led: #4fc38a; }
+  .shade { fill: #0b1219; opacity: 0.13; }
+  .edge { stroke: var(--line); stroke-width: 1.2; }
+  .vent { stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; opacity: 0.75; }
+  .led { fill: var(--led); }
+  .led.off { fill: var(--steel-lo); }
+  .flow { fill: none; stroke: var(--print); stroke-width: 2; }
+  .tray { fill: var(--steel-lo); }
+  .hang { stroke: var(--steel-lo); stroke-width: 2; }
+  .board { fill: var(--cab-hi); stroke: var(--steel); stroke-width: 5; }
+  .ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: 0.7; }
+  .lvl { stroke: var(--accent); stroke-width: 2.5; }
+  .posts rect { fill: var(--steel); stroke: var(--steel-lo); stroke-width: 1; }
+  .seam { stroke: var(--steel-lo); stroke-width: 1; }
+
+  .cable { fill: none; stroke-linecap: round; transition: stroke 0.25s, stroke-width 0.25s; }
+  .tube { stroke: var(--steel); stroke-width: 13; }
+  .hose { stroke: var(--steel-lo); stroke-width: 6; }
+  .thin { stroke: var(--line); stroke-width: 3; }
+  .dcline { stroke: var(--steel-lo); stroke-width: 4; }
+  .rfline { stroke: var(--accent); stroke-width: 3; }
+
+  .trace { fill: none; stroke: var(--led); stroke-width: 2.5; stroke-linejoin: round; }
+  text { font-family: var(--font); fill: var(--print); }
+  .name { font-size: 12px; font-weight: 600; }
+  .tiny { font-size: 9px; }
+  .scr { font-size: 10px; }
+  .dk { fill: #16202a; }
+  .labels text { font-size: 20px; font-weight: 500; fill: var(--ink); }
+
+  .thing { cursor: pointer; }
+  .halo { fill: transparent; stroke: var(--accent); stroke-width: 3; stroke-opacity: 0; transition: stroke-opacity 0.15s; }
+  .thing:hover .halo, .thing.sel .halo { stroke-opacity: 1; }
+
+  .can { transition: transform 0.75s cubic-bezier(0.5, 0, 0.75, 0.4), opacity 0.3s linear; }
+  .leaders path { stroke: var(--control); stroke-width: 1.2; }
+  .leaders { opacity: 0; transition: opacity 0.4s; }
+</style>

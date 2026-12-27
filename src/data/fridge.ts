@@ -18,8 +18,8 @@ export const THICK = 9;
 export const stages: Stage[] = [
   {
     id: "rt", name: "Room temperature", temp: 300, y: 78, rx: 205,
-    about: "The network analyzer, signal generators and low-noise DC electronics sit out here. Every line to the sample starts at this plate.",
-    mine: "I set up the instrumentation for both the DC and the RF measurements.",
+    about: "The top plate, open to the room. All 5 RF lines and 25 DC lines enter the fridge here.",
+    mine: "I set up the supporting instruments, which now sit in the rack.",
   },
   {
     id: "50k", name: "50 K stage", temp: 50, y: 186, rx: 186,
@@ -28,7 +28,6 @@ export const stages: Stage[] = [
   {
     id: "4k", name: "4 K stage", temp: 4, y: 304, rx: 170,
     about: "The second stage of the pulse tube. Niobium and niobium nitride already superconduct at this temperature. The HEMT amplifier sits here and gives the returning signal its first gain.",
-    mine: "High-electron-mobility transistors are also among the devices I measure.",
   },
   {
     id: "still", name: "Still", temp: 0.9, y: 418, rx: 140,
@@ -39,9 +38,9 @@ export const stages: Stage[] = [
     about: "Heat exchangers on either side of this plate use the cold helium-3 leaving the mixing chamber to cool the helium-3 coming in. The input line is attenuated here a second time.",
   },
   {
-    id: "mxc", name: "Mixing chamber", temp: 0.01, y: 604, rx: 114,
+    id: "mxc", name: "Mixing chamber", temp: 0.008, y: 604, rx: 114,
     about: "Helium-3 crosses from a concentrated liquid into a dilute one. The crossing absorbs heat, and that is the cooling power at base temperature. Devices are mounted just below.",
-    mine: "This is where I measure superconducting resonators, Josephson junctions, qubits, HEMTs and resonant tunneling diodes, down to single-photon drive powers.",
+    mine: "Our base temperature is 8 mK. I measure resonators, Josephson junctions, JJ-FETs and HEMTs here.",
   },
 ];
 
@@ -74,9 +73,9 @@ export const mxcUnder = (x: number) => underside(mxc, x);
 /** Attenuators fitted by default, in dB, by stage index. */
 export const attenuators: Record<number, number> = { 2: 20, 4: 20, 5: 20 };
 
-/** Position of a temperature between 300 K (+1) and 10 mK (-1), on a log scale. */
+/** Position of a temperature between 300 K (+1) and 8 mK (-1), on a log scale. */
 export const warmth = (t: number) => {
-  const lo = Math.log10(0.01), hi = Math.log10(300);
+  const lo = Math.log10(0.008), hi = Math.log10(300);
   return Math.max(-1, Math.min(1, ((Math.log10(t) - lo) / (hi - lo)) * 2 - 1));
 };
 

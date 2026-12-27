@@ -8,7 +8,7 @@ export const site = {
   lab: "https://jena-xing.engineering.cornell.edu/",
   advisor: "https://djena.engineering.cornell.edu",
 
-  // Set to "/cv.pdf" once a version without the home address and phone number
-  // is in public/. While this is null, no CV link is shown anywhere.
-  cv: null as string | null,
+  // public/cv.pdf is a web copy with the home address and phone number removed.
+  // Set this to null to hide every CV link.
+  cv: "/cv.pdf" as string | null,
 };

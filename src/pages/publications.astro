@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Publication from "../components/Publication.astro";
 import { publications } from "../data/publications";
+import { preprints } from "../data/preprints";
 import { talks } from "../data/talks";
 import { site } from "../data/site";
 ---
@@ -10,13 +11,20 @@ import { site } from "../data/site";
   <div class="page-head">
     <h1>Publications and talks</h1>
     <p>
-      The paper list updates itself from <a href={site.orcid}>ORCID</a>. Citations are on
+      Journal papers update themselves from <a href={site.orcid}>ORCID</a>. Citations are on
       <a href={site.scholar}>Google Scholar</a>.
     </p>
   </div>
 
+  <section class="section" aria-labelledby="pre-h">
+    <h2 id="pre-h">Preprints</h2>
+    <div>
+      <ul class="pubs">{preprints.map((p) => <Publication pub={p} />)}</ul>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="papers-h">
-    <h2 id="papers-h">Papers</h2>
+    <h2 id="papers-h">Journal papers</h2>
     <div>
       <ul class="pubs">{publications.map((p) => <Publication pub={p} />)}</ul>
     </div>

@@ -36,7 +36,7 @@ const formAction = "https://formspree.io/f/xkoogdze";
 <style>
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; max-width: 640px; }
   .section > form > * + * { margin-top: 0; }
-  label { display: grid; gap: 6px; font: 600 1rem/1.4 var(--sans); }
+  label { display: grid; gap: 6px; font: 600 1rem/1.4 var(--font); }
   .full { grid-column: 1 / -1; }
   form input, form textarea { width: 100%; padding: 10px 12px; }
   form textarea { resize: vertical; }
@@ -44,7 +44,7 @@ const formAction = "https://formspree.io/f/xkoogdze";
   dl { margin: 0; }
   .section > dl > * + * { margin-top: 10px; }
   dl div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 24px; }
-  dt { font: 400 1rem/1.7 var(--sans); color: var(--ink-2); }
+  dt { font: 400 1rem/1.7 var(--font); color: var(--ink-2); }
   dd { margin: 0; }
   @media (max-width: 560px) {
     form { grid-template-columns: minmax(0, 1fr); }
