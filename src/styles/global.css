@@ -34,6 +34,7 @@
   --dark-hi: #3d4954;
   --dark-lo: #1b232b;
   --print: #dfe6ec;
+  --loader: #2b353f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +69,7 @@
     --dark-hi: #36424d;
     --dark-lo: #0e141a;
     --print: #d3dce4;
+    --loader: #5d6b78;
   }
 }
 

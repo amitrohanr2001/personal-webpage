@@ -13,8 +13,8 @@ export interface Item {
 }
 
 /** Where the fridge drawing sits in the room. */
-export const FRIDGE = { x: 605, y: 186, s: 0.62 };
-export const ROOM: Rect = { x: 30, y: 52, w: 1540, h: 806 };
+export const FRIDGE = { x: 623.75, y: 132, s: 0.545 };
+export const ROOM: Rect = { x: 76, y: 48, w: 1500, h: 810 };
 
 /** Rack units, top to bottom. */
 export const RACK = { x: 990, y: 250, w: 240, h: 540 };
@@ -31,26 +31,20 @@ const unitView = (u: Rect): Rect => ({ x: 980, y: u.y + u.h / 2 - 130, w: 260, h
 export const items: Item[] = [
   {
     id: "fridge", name: "Dilution refrigerator", group: "Fridge system",
-    view: { x: 590, y: 150, w: 340, h: 650 },
+    view: { x: 596, y: 118, w: 328, h: 680 },
     what: "",
   },
   {
     id: "ghs", name: "Gas handling system", group: "Fridge system",
-    view: { x: 190, y: 300, w: 230, h: 500 },
+    view: { x: 115, y: 300, w: 230, h: 500 },
     what: "Stores the helium-3 and helium-4 mixture and moves it through the fridge. Pumps draw helium-3 off the still, cold traps clean it, and it returns to condense and cool again.",
     mine: "I commissioned it with the rest of the LD-250.",
   },
   {
     id: "control", name: "Control unit", group: "Fridge system",
-    view: { x: 385, y: 455, w: 165, h: 345 },
+    view: { x: 365, y: 455, w: 165, h: 345 },
     what: "Runs the pumps, valves and heaters, and reads the thermometer on every plate.",
     mine: "I commissioned the system down to a base temperature of 8 mK.",
-  },
-  {
-    id: "compressor", name: "Pulse tube compressor", group: "Fridge system",
-    view: { x: 30, y: 545, w: 200, h: 265 },
-    what: "Sends high-pressure helium to the pulse tube on top of the fridge. That takes the upper plates to 50 K and 4 K without any liquid helium.",
-    mine: "I commissioned it with the rest of the LD-250.",
   },
   {
     id: "vna", name: "Copper Mountain two-port VNA", group: "Instrument rack",
@@ -105,5 +99,15 @@ export const parts = [
   { id: "circ", name: "Circulator", text: "It passes the signal up toward the amplifier and diverts noise coming back down, away from the device." },
   { id: "hemt", name: "HEMT amplifier", text: "The first gain after the device. At 4 K it adds little noise of its own. The LNF supply in the rack powers it." },
   { id: "dc", name: "DC lines and filters", text: "They carry bias currents, gate voltages and voltage signals. They are cooled at every plate and filtered at the bottom." },
-  { id: "holder", name: "Sample holder", text: "A cryogenic circuit board that carries the chip and fans out its connections. I designed and validated these for millikelvin DC measurements." },
+  { id: "holder", name: "Sample holder", text: "The gold tube at the top of the loading probe. Inside, a cryogenic circuit board carries the chip and fans out its connections. I designed and validated the boards for millikelvin DC measurements." },
+];
+
+/** Loading a sample from below. Order follows Bluefors' manual for the bottom loader. */
+export const loading = [
+  { name: "Mount the sample", text: "The chip goes into the gold tube at the top of the probe. The loader rolls under the fridge and bolts to the gate valve." },
+  { name: "Pump out the bellows", text: "The bellows around the probe is pumped to high vacuum, so no air gets into the cold fridge." },
+  { name: "Open the gate valve", text: "The probe and the fridge now share one vacuum. The shields stay on and the fridge stays cold." },
+  { name: "Raise the probe", text: "It climbs through openings in the shields and pauses at each stage to cool down." },
+  { name: "Connect", text: "The RF and DC connectors plug in at the top. The probe then drops slightly, which cuts its thermal link to the warmer stages." },
+  { name: "Cool to base", text: "Bluefors quotes under 7 hours to base temperature. The probe stays in place while I measure." },
 ];

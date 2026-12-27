@@ -39,7 +39,7 @@ export const stages: Stage[] = [
   },
   {
     id: "mxc", name: "Mixing chamber", temp: 0.008, y: 604, rx: 114,
-    about: "Helium-3 crosses from a concentrated liquid into a dilute one. The crossing absorbs heat, and that is the cooling power at base temperature. Devices are mounted just below.",
+    about: "Helium-3 crosses from a concentrated liquid into a dilute one. The crossing absorbs heat, and that is the cooling power at base temperature. Samples dock just below this plate.",
     mine: "Our base temperature is 8 mK. I measure resonators, Josephson junctions, JJ-FETs and HEMTs here.",
   },
 ];
@@ -56,15 +56,32 @@ const mxc = stages[5];
 export const CAN = { top: 702, bottom: 804, r: 54 };
 export const FEED = { y: 740, half: 18 };
 
+/** Bottom loader: gate valve, then a bellows down to the carriage that drives the probe. */
+export const LOADER = { valve: 880, bellows: 908, flange: 944, travel: 220, base: 1182, floor: 1204 };
+
+/** The bellows as a zigzag tube, for a given height of its lower end. */
+export const bellowsPath = (bottom: number) => {
+  const n = 15, h = (bottom - LOADER.bellows) / n;
+  const side = (x: number, out: number) => Array.from({ length: n }, (_, k) =>
+    [`${x + out} ${LOADER.bellows + (k + 0.5) * h}`, `${x} ${LOADER.bellows + (k + 1) * h}`]).flat();
+  const right = side(CX + 60, 6), left = side(CX - 60, -6).reverse();
+  return `M${CX - 60} ${LOADER.bellows}H${CX + 60}L${right.join("L")}L${left.join("L")}Z`;
+};
+export const bellowsFolds = (bottom: number) => {
+  const n = 15, h = (bottom - LOADER.bellows) / n;
+  return Array.from({ length: n - 1 }, (_, k) =>
+    `M${CX - 60} ${LOADER.bellows + (k + 1) * h}A60 6 0 0 0 ${CX + 60} ${LOADER.bellows + (k + 1) * h}`).join("");
+};
+
 /** Route of the microwave signal: down the input line, past the chip, back up. */
 export const rfPath = [
   [X.rfIn, 34],
-  [X.rfIn, 676],
-  [CX - FEED.half, 676],
+  [X.rfIn, 664],
+  [CX - FEED.half, 664],
   [CX - FEED.half, FEED.y],
   [CX + FEED.half, FEED.y],
-  [CX + FEED.half, 686],
-  [X.rfOut, 686],
+  [CX + FEED.half, 672],
+  [X.rfOut, 672],
   [X.rfOut, 34],
 ] as const;
 

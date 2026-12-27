@@ -2,8 +2,11 @@
 // The inside of the dilution refrigerator, for use within an <svg>. Painted from
 // the bottom up, so each plate covers the tops of the hardware hanging beneath it.
 import {
-  stages, CX, THICK, X, CAN, FEED, rfPath, ry, underside, stageColor, attenuators, type Stage,
+  stages, CX, THICK, X, CAN, FEED, LOADER, rfPath, ry, underside, stageColor, attenuators, type Stage,
 } from "../data/fridge";
+
+interface Props { loader?: boolean } // draw the rest of the loading probe too
+const { loader = false } = Astro.props;
 
 const order = [...stages.keys()].reverse();
 const rodAngles = [215, 325, 145, 35]; // back pair first
@@ -28,7 +31,7 @@ const holes = (s: Stage) =>
 const land = (s: Stage) => s.y + ry(s) * 0.35;
 ---
 
-<g class="fridge-body">
+<g class="fridge-body" style={`--sample:${stageColor(stages[5].temp)}`}>
   <defs>
     <linearGradient id="fr-gold" x1="0" x2="1" y1="0" y2="0.25">
       <stop offset="0" style="stop-color:var(--gold-lo)" />
@@ -101,28 +104,39 @@ const land = (s: Stage) => s.y + ry(s) * 0.35;
         {/* Sample space below the mixing chamber */}
         {!next && (
           <g>
-            {[-46, 46].map((dx) => <line class="rod" x1={CX + dx} x2={CX + dx} y1={s.y} y2={CAN.top} />)}
+            {/* The sample tube on its probe. With the loader, this whole group travels. */}
+            <g class="probe" data-part="holder">
+              {loader && (
+                <g>
+                  {[-30, 0, 30].map((dx) => <line class="rod" x1={CX + dx} x2={CX + dx} y1="800" y2={LOADER.flange} />)}
+                  {[846, 831, 816].map((y) => <path d={drum(CX, y - 4, y + 3, 44, 6)} fill="url(#fr-gold)" />)}
+                  <rect class="carriage" x={CX - 92} y={LOADER.flange + 7} width="184" height="10" rx="2" />
+                  <rect x={CX - 68} y={LOADER.flange} width="136" height="8" rx="1.5" fill="url(#fr-steel)" />
+                </g>
+              )}
+              <path d={drum(CX, CAN.top, CAN.bottom - 8, CAN.r, 8)} fill="url(#fr-gold)" />
+              <rect class="window" x={CX - 41} y={CAN.top + 16} width="82" height="66" rx="3" />
+              <path class="band" d={`M${CX - CAN.r} 786v7A${CAN.r} 8 0 0 0 ${CX + CAN.r} 793v-7A${CAN.r} 8 0 0 1 ${CX - CAN.r} 786Z`} />
+              <path class="feed" d={`M${CX - FEED.half} ${CAN.top}V${FEED.y}H${CX + FEED.half}V${CAN.top}`} />
+              <path class="meander" d={`M${CX - 26} ${FEED.y + 6}H${CX + 26}v8H${CX - 26}v8H${CX + 26}v8H${CX - 26}v8H${CX + 26}`} />
+            </g>
+            {[-46, 46].map((dx) => <line class="rod" x1={CX + dx} x2={CX + dx} y1={s.y} y2="688" />)}
             <g class="dc" data-part="dc">
               {[-3, 0, 3].map((dx) => (
-                <path class="wire" d={`M${X.dc + dx} ${s.y}V${694 - dx}H${CX - 34 + dx}V${CAN.top + 4}`} />
+                <path class="wire" d={`M${X.dc + dx} ${s.y}V${678 - dx * 0.8}H${CX - 34 + dx}V688`} />
               ))}
               <rect class="anchor" x={X.dc - 10} y={underside(s, X.dc) + 8} width="20" height="32" rx="2" />
             </g>
-            <g data-part="holder">
-              <path d={drum(CX, CAN.top, CAN.bottom - 8, CAN.r, 8)} fill="url(#fr-steel)" />
-              <rect class="window" x={CX - 41} y={CAN.top + 16} width="82" height="76" rx="3" />
-            </g>
             <g class="rf">
-              <path class="coax" d={`M${X.rfIn} ${s.y}V676H${CX - FEED.half}V${CAN.top + 14}`} />
-              <path class="coax" d={`M${X.rfOut} ${s.y}V686H${CX + FEED.half}V${CAN.top + 14}`} />
+              <path class="coax" d={`M${X.rfIn} ${s.y}V664H${CX - FEED.half}V688`} />
+              <path class="coax" d={`M${X.rfOut} ${s.y}V672H${CX + FEED.half}V688`} />
               <rect class="atten" data-part="atten" data-atten={i} x={X.rfIn - 8} y={underside(s, X.rfIn) + 8} width="16" height="26" rx="2" />
               <g class="circ" data-part="circ">
                 <circle cx={X.rfOut} cy="656" r="13" />
                 <path d={`M${X.rfOut - 6} 659a7 7 0 1 1 8 4m0 0l5-4m-5 4l5 3`} />
               </g>
-              <path class="feed" d={`M${CX - FEED.half} ${CAN.top + 14}V${FEED.y}H${CX + FEED.half}V${CAN.top + 14}`} />
-              <path class="meander" d={`M${CX - 26} ${FEED.y + 6}H${CX + 26}v8H${CX - 26}v8H${CX + 26}v8H${CX - 26}v8H${CX + 26}`} />
             </g>
+            <path d={drum(CX, 687, 692, 52, 7)} fill="url(#fr-gold)" />
           </g>
         )}
 
@@ -181,6 +195,8 @@ const land = (s: Stage) => s.y + ry(s) * 0.35;
   .window { fill: var(--paper); stroke: var(--steel-lo); stroke-width: 1.5; }
   .feed { fill: none; stroke: var(--accent); stroke-width: 4; }
   .meander { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linejoin: round; }
+  .band { fill: var(--sample); }
+  .carriage { fill: var(--loader); }
   .route { fill: none; stroke: none; }
   .halo { fill: var(--accent); opacity: 0.3; }
   .core { fill: var(--accent); stroke: var(--paper); stroke-width: 2.5; }

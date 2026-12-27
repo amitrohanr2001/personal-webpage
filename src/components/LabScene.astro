@@ -3,7 +3,7 @@
 // Cables carry data-links with the items they connect, so they light up together.
 import FridgeBody from "./FridgeBody.astro";
 import { items, FRIDGE, RACK, ROOM, units, type Rect } from "../data/lab";
-import { stages, CX, THICK } from "../data/fridge";
+import { stages, CX, THICK, LOADER, bellowsPath, bellowsFolds } from "../data/fridge";
 
 /** Polyline with rounded corners. */
 const run = (pts: [number, number][], r = 12) => {
@@ -25,10 +25,11 @@ const fx = (x: number) => FRIDGE.x + x * FRIDGE.s;
 const fy = (y: number) => FRIDGE.y + y * FRIDGE.s;
 const top0 = fy(36);
 const cables = [
-  { cls: "tube", links: "fridge ghs", d: run([[300, 330], [300, 88], [fx(CX), 88], [fx(CX), fy(16)]], 18) },
-  { cls: "hose", links: "fridge compressor", d: run([[96, 610], [96, 72], [fx(361), 72], [fx(361), fy(10)]], 16) },
-  { cls: "hose", links: "fridge compressor", d: run([[112, 610], [112, 82], [fx(375), 82], [fx(375), fy(10)]], 14) },
-  { cls: "thin", links: "fridge control", d: run([[466, 480], [466, 106], [fx(108), 106], [fx(108), fy(66)]]) },
+  { cls: "tube", links: "fridge ghs", d: run([[225, 330], [225, 90], [fx(CX), 90], [fx(CX), fy(16)]], 18) },
+  // The compressor is out of the room, so its hoses leave through the wall.
+  { cls: "hose", links: "fridge", d: run([[-1600, 66], [fx(361), 66], [fx(361), fy(10)]], 16) },
+  { cls: "hose", links: "fridge", d: run([[-1600, 76], [fx(375), 76], [fx(375), fy(10)]], 14) },
+  { cls: "thin", links: "fridge control", d: run([[446, 480], [446, 106], [fx(108), 106], [fx(108), fy(66)]]) },
   { cls: "dcline", links: "fridge qswitch qsm", d: run([[1062, 250], [1062, 114], [fx(152), 114], [fx(152), top0]]) },
   { cls: "rfline", links: "fridge vna qrc", d: run([[1080, 250], [1080, 106], [fx(188), 106], [fx(188), top0]]) },
   { cls: "rfline", links: "fridge vna qrc mc", d: run([[1098, 250], [1098, 98], [fx(312), 98], [fx(312), top0]]) },
@@ -37,10 +38,10 @@ const cables = [
 ];
 
 const cans = [
-  { r: 134, top: stages[3].y, bottom: 814, fill: "fr-gold" },
-  { r: 163, top: stages[2].y, bottom: 822, fill: "can-in" },
-  { r: 180, top: stages[1].y, bottom: 830, fill: "can-in" },
-  { r: 197, top: stages[0].y, bottom: 840, fill: "can-out" },
+  { r: 134, top: stages[3].y, bottom: 816, fill: "fr-gold" },
+  { r: 163, top: stages[2].y, bottom: 831, fill: "can-in" },
+  { r: 180, top: stages[1].y, bottom: 846, fill: "can-in" },
+  { r: 197, top: stages[0].y, bottom: 856, fill: "can-out" },
 ];
 const can = (c: (typeof cans)[number]) => {
   const e = c.r * 0.15, y = c.top + THICK;
@@ -50,9 +51,8 @@ const ring = (c: (typeof cans)[number], y: number) => `M${CX - c.r - 5} ${y}v11A
 
 const { vna, qrc, qsm, qswitch, lnf, mc } = units;
 const labels = [
-  { id: "compressor", x: 130, text: "Compressor" },
-  { id: "ghs", x: 305, text: "Gas handling" },
-  { id: "control", x: 466, text: "Control unit" },
+  { id: "ghs", x: 230, text: "Gas handling" },
+  { id: "control", x: 446, text: "Control unit" },
   { id: "fridge", x: 760, text: "Dilution refrigerator" },
   { id: "rack", x: 1110, text: "Instrument rack" },
   { id: "computer", x: 1418, text: "Lab computer" },
@@ -93,21 +93,8 @@ const slots = 10;
     {cables.map((c) => <path class={`cable ${c.cls}`} data-links={c.links} d={c.d} />)}
   </g>
 
-  {/* Pulse tube compressor */}
-  <g class="thing" data-item="compressor">
-    <ellipse class="shade" cx="130" cy="776" rx="86" ry="10" />
-    <path d={top(60, 610, 140)} fill="var(--cab-hi)" class="edge" />
-    <rect class="edge" x="60" y="610" width="140" height="158" rx="3" fill="url(#cab)" />
-    <rect x="74" y="624" width="112" height="40" rx="2" fill="var(--dark)" />
-    <circle cx="96" cy="644" r="12" fill="var(--print)" /><path d="M96 644l6-7" stroke="var(--dark-lo)" stroke-width="2" />
-    <rect x="118" y="636" width="38" height="16" rx="1" fill="var(--dark-lo)" /><circle class="led" cx="172" cy="644" r="4" />
-    {range(8).map((i) => <path class="vent" d={`M78 ${682 + i * 9}H182`} />)}
-    <rect x="88" y="600" width="12" height="12" fill="var(--steel-lo)" /><rect x="106" y="600" width="12" height="12" fill="var(--steel-lo)" />
-    <rect class="halo" x="50" y="590" width="160" height="186" rx="6" />
-  </g>
-
   {/* Gas handling system: flow schematic on the front */}
-  <g class="thing" data-item="ghs">
+  <g class="thing" data-item="ghs" transform="translate(-75 0)">
     <ellipse class="shade" cx="305" cy="776" rx="106" ry="11" />
     <path d={top(215, 332, 180)} fill="var(--cab-hi)" class="edge" />
     <rect class="edge" x="215" y="332" width="180" height="434" rx="3" fill="url(#cab)" />
@@ -124,7 +111,7 @@ const slots = 10;
   </g>
 
   {/* Control unit: thermometers and heaters */}
-  <g class="thing" data-item="control">
+  <g class="thing" data-item="control" transform="translate(-20 0)">
     <ellipse class="shade" cx="466" cy="776" rx="66" ry="9" />
     <path d={top(412, 482, 108)} fill="var(--cab-hi)" class="edge" />
     <rect class="edge" x="412" y="482" width="108" height="284" rx="3" fill="url(#cab)" />
@@ -141,13 +128,34 @@ const slots = 10;
 
   {/* Fridge, in its frame */}
   <g class="thing" data-item="fridge">
-    <ellipse class="shade" cx="760" cy="788" rx="176" ry="15" />
+    <ellipse class="shade" cx="760" cy="789" rx="166" ry="13" />
     <g class="posts">
-      <rect x="596" y="236" width="328" height="17" /><rect x="596" y="236" width="15" height="550" /><rect x="909" y="236" width="15" height="550" />
-      <rect x="596" y="756" width="328" height="10" /><rect x="586" y="780" width="36" height="9" rx="2" /><rect x="898" y="780" width="36" height="9" rx="2" />
+      <rect x="612" y="177" width="296" height="15" /><rect x="612" y="177" width="14" height="609" /><rect x="894" y="177" width="14" height="609" />
+      <rect x="602" y="780" width="34" height="9" rx="2" /><rect x="884" y="780" width="34" height="9" rx="2" />
     </g>
     <g transform={`translate(${FRIDGE.x} ${FRIDGE.y}) scale(${FRIDGE.s})`}>
-      <FridgeBody />
+      {/* Loader: base and guide rods behind the probe, bellows and gate valve in front */}
+      <g class="loader">
+        {[-104, 104].map((dx) => <circle class="caster" cx={CX + dx} cy={LOADER.floor - 7} r="7" />)}
+        <rect class="black" x={CX - 122} y={LOADER.base} width="244" height="11" rx="2" />
+        {[-78, 78].map((dx) => <rect x={CX + dx - 4} y={LOADER.bellows} width="8" height={LOADER.base - LOADER.bellows} fill="url(#fr-steel)" />)}
+        <path class="screw" d={`M${CX - 90} ${LOADER.bellows}V${LOADER.base}`} />
+        <rect class="black" x={CX - 104} y={LOADER.base - 30} width="24" height="30" rx="2" />
+        <rect x={CX - 50} y="858" width="100" height="24" fill="url(#fr-steel)" />
+      </g>
+      <FridgeBody loader />
+      <g class="loader">
+        <path class="bellows" data-bellows d={bellowsPath(LOADER.flange)} />
+        <path class="folds" data-folds d={bellowsFolds(LOADER.flange)} />
+        <rect class="valve" x={CX - 64} y={LOADER.valve} width="206" height="21" rx="2" fill="url(#fr-steel)" />
+        <rect class="slot" x={CX - 56} y={LOADER.valve + 6} width="192" height="9" rx="1.5" />
+        <rect class="gate" data-gate x={CX - 54} y={LOADER.valve + 7.5} width="98" height="6" rx="1" transform="translate(90 0)" />
+        <rect class="black" x={CX - 96} y={LOADER.valve + 20} width="192" height="9" rx="2" />
+      </g>
+      <g class="ghosts">
+        {cans.map((c) => <path d={can(c)} />)}
+        {cans.map((c) => <ellipse cx={CX} cy={c.bottom} rx="58" ry="8.5" />)}
+      </g>
       <g class="cans">
         {cans.map((c, i) => (
           <g class="can" style={`--i:${cans.length - 1 - i}`}>
@@ -158,9 +166,13 @@ const slots = 10;
       </g>
       <g class="leaders">
         {stages.map((s) => <path d={`M${CX + s.rx + 4} ${s.y + THICK / 2}H464`} />)}
+        <g class="marks-lines">
+          <path d={`M${CX + 146} ${LOADER.valve + 10}H464`} />
+          <path data-bellows-line d={`M${CX + 70} 926H464`} />
+        </g>
       </g>
     </g>
-    <rect class="halo" x="580" y="170" width="360" height="626" rx="6" />
+    <rect class="halo" x="594" y="122" width="332" height="674" rx="6" />
   </g>
 
   {/* Instrument rack */}
@@ -298,6 +310,15 @@ const slots = 10;
   .thing:hover .halo, .thing.sel .halo { stroke-opacity: 1; }
 
   .can { transition: transform 0.75s cubic-bezier(0.5, 0, 0.75, 0.4), opacity 0.3s linear; }
+  .black, .caster { fill: var(--loader); }
+  .screw { stroke: var(--steel-lo); stroke-width: 5; stroke-dasharray: 2 2; }
+  .bellows { fill: var(--steel); fill-opacity: 0.38; stroke: var(--steel-lo); stroke-width: 1.5; stroke-linejoin: round; }
+  .folds { fill: none; stroke: var(--steel-lo); stroke-width: 1; opacity: 0.55; }
+  .valve { stroke: var(--steel-lo); }
+  .slot { fill: var(--dark-lo); }
+  .gate { fill: var(--gold); }
+  .ghosts { opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  .ghosts path, .ghosts ellipse { fill: none; stroke: var(--steel-lo); stroke-width: 1.5; stroke-dasharray: 5 5; }
   .leaders path { stroke: var(--control); stroke-width: 1.2; }
   .leaders { opacity: 0; transition: opacity 0.4s; }
 </style>
