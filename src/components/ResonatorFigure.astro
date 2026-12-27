@@ -1,0 +1,69 @@
+---
+// Notch resonator with two-level-system loss. Calculated in the browser.
+---
+
+<figure class="figure" data-resonator>
+  <div class="two">
+    <div>
+      <p class="plot-title">Transmission |S₂₁| near 6 GHz, in dB</p>
+      <svg class="plot" viewBox="0 0 440 280" data-dip role="img" aria-label="Transmission dip of the resonator against frequency offset"></svg>
+    </div>
+    <div>
+      <p class="plot-title">Internal quality factor Q<sub>i</sub> against photon number</p>
+      <svg class="plot" viewBox="0 0 440 280" data-loss role="img" aria-label="Internal quality factor against mean photon number"></svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="slider">
+      <span>Photons in the resonator</span><output data-out="n"></output>
+      <input type="range" min="-1" max="7" step="0.05" value="0" data-in="n" />
+    </label>
+    <label class="slider">
+      <span>Two-level-system loss</span><output data-out="tls"></output>
+      <input type="range" min="-6.7" max="-5" step="0.02" value="-5.7" data-in="tls" />
+    </label>
+    <label class="slider">
+      <span>Coupling quality factor Q<sub>c</sub></span><output data-out="qc"></output>
+      <input type="range" min="4.7" max="6.3" step="0.02" value="5.3" data-in="qc" />
+    </label>
+  </div>
+
+  <dl class="nums">
+    <div><dt>Internal, Q<sub>i</sub></dt><dd data-num="qi"></dd></div>
+    <div><dt>Coupling, Q<sub>c</sub></dt><dd data-num="qc"></dd></div>
+    <div><dt>Loaded, Q<sub>l</sub></dt><dd data-num="ql"></dd></div>
+    <div><dt>Linewidth</dt><dd data-num="bw"></dd></div>
+  </dl>
+
+  <details>
+    <summary>Show Q<sub>i</sub> as a table</summary>
+    <table><thead><tr><th scope="col">Photons</th><th scope="col">Q<sub>i</sub></th></tr></thead><tbody data-table></tbody></table>
+  </details>
+
+  <figcaption>
+    A calculated model, not measured data: a hanger-type resonator at 6 GHz and 10 mK whose
+    two-level-system loss saturates as the photon number rises, plus a small fixed loss that
+    does not.
+  </figcaption>
+</figure>
+
+<script>
+  import "../scripts/resonator";
+</script>
+
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 44px; }
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 36px; margin-top: 22px; }
+  .nums { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 22px 0 0; }
+  .nums dt { color: var(--ink-2); font-size: 0.9375rem; }
+  .nums dd { margin: 0; font-size: 1.25rem; font-weight: 600; min-width: 6.2em; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); width: fit-content; }
+  table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, .nums + details :global(td) { text-align: right; padding: 4px 28px 4px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  th { color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .two, .controls { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

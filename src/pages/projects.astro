@@ -1,0 +1,135 @@
+---
+import Base from "../layouts/Base.astro";
+import FridgeExplorer from "../components/FridgeExplorer.astro";
+import ResonatorFigure from "../components/ResonatorFigure.astro";
+import VO2Figure from "../components/VO2Figure.astro";
+import { site } from "../data/site";
+---
+
+<Base
+  title="Projects"
+  description="Research projects by Amit Rohan Rajapurohita: superconducting resonators, nitride Josephson junctions and qubits, and an interactive dilution refrigerator."
+>
+  <div class="page-head">
+    <h1>Projects</h1>
+    <p class="lede">
+      I fabricate superconducting devices and measure them, mostly at the bottom of a dilution
+      refrigerator. This page has three things you can play with: the fridge, a resonator and a
+      film of vanadium dioxide.
+    </p>
+  </div>
+
+  <section class="wide" id="fridge" aria-labelledby="fridge-h">
+    <h2 id="fridge-h">Inside the dilution refrigerator</h2>
+    <p>
+      Our quantum device subgroup measures in a Bluefors LD-250. I set it up, along with the DC and
+      RF electronics around it. Each plate is colder than the one above, and the devices hang below
+      the last one, about a hundredth of a degree above absolute zero.
+    </p>
+    <FridgeExplorer />
+  </section>
+
+  <section class="section" aria-labelledby="now-h">
+    <h2 id="now-h">Current work</h2>
+    <div>
+      <p class="meta">
+        <a href={site.lab}>Jena-Xing Lab</a>, Cornell University, with Prof. Debdeep Jena. 2024 to present.
+      </p>
+
+      <article id="resonators">
+        <h3>Where superconducting resonators lose energy</h3>
+        <p>
+          I lead a study of how the substrate affects loss in niobium coplanar waveguide resonators,
+          from growing the material through fabrication to the cryogenic measurement. The suspects
+          are two-level systems, trapped vortices, and dielectric and piezoelectric loss.
+        </p>
+        <p>
+          Fitting the transmission gives the internal and coupling quality factors. Repeating the fit
+          at different powers helps separate the mechanisms, because two-level systems saturate when
+          the drive is strong. Move the photon slider to see it happen.
+        </p>
+        <ResonatorFigure />
+      </article>
+
+      <article id="nitride-qubits">
+        <h3>Toward a nitride transmon qubit</h3>
+        <p>
+          I lead the measurement and characterization of crystalline nitride superconductors and
+          Josephson junctions grown by molecular beam epitaxy. The goal is the first transmon qubit
+          made from nitride materials. Two papers so far cover the films themselves:
+          <a href="https://doi.org/10.1063/5.0312575">niobium nitride</a> and
+          <a href="https://doi.org/10.1063/5.0267713">tantalum nitride</a>, both on sapphire.
+        </p>
+      </article>
+
+      <article id="jjfet">
+        <h3>Superconductor–semiconductor amplifiers</h3>
+        <p>
+          Placing niobium nitride on heavily doped gallium nitride can make the semiconductor
+          superconduct by proximity. I contribute to work that uses this effect to build Josephson
+          junction field-effect transistors, which could serve as quantum-limited amplifiers at
+          cryogenic temperatures.
+        </p>
+      </article>
+
+      <article id="rtd">
+        <h3>Resonant tunneling diodes</h3>
+        <p>
+          I have fabricated GaN/AlN resonant tunneling diodes and studied their magnetotransport at
+          room temperature and at cryogenic temperatures.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="past-h">
+    <h2 id="past-h">Earlier work</h2>
+    <div>
+      <article id="reservoir">
+        <h3>Reservoir computing with transmon qubits</h3>
+        <p class="meta">McMahon group, Cornell University, with Prof. Peter McMahon. Rotation, 2023 to 2024.</p>
+        <p>
+          I simulated a quantum reservoir classifying spirals, and pulses for custom parity
+          measurements. I also designed a part for the dilution refrigerator that keeps thermal
+          photons from the warmer plates away from the qubits, which improved qubit T<sub>1</sub>
+          by 15%.
+        </p>
+      </article>
+
+      <article id="vo2">
+        <h3>Metal–insulator transition in vanadium dioxide</h3>
+        <p class="meta">Carlson group, Purdue University, with Prof. Erica Carlson. 2020 to 2023.</p>
+        <p>
+          Near 68 °C, vanadium dioxide switches from insulator to metal, one patch at a time. I wrote
+          code that takes optical microscope images of the surface and calculates the resistance of the
+          whole film with the bond propagation algorithm, and I simulated the transition with a
+          random-field Ising model. We designed the experiment with collaborators at ESPCI Paris, and
+          the collaboration led to a paper in
+          <a href="https://doi.org/10.1002/aelm.202400249">Advanced Electronic Materials</a>.
+        </p>
+        <VO2Figure />
+      </article>
+
+      <article id="rucl3">
+        <h3><span class="nb">α-RuCl<sub>3</sub></span> Josephson junctions, and a new fridge</h3>
+        <p class="meta">Banerjee lab, Purdue University, with Prof. Arnab Banerjee. 2021 to 2023.</p>
+        <p>
+          I led the lab's side of installing the first Oxford Instruments Proteox MX dilution
+          refrigerator in the United States, with a 14 tesla magnet, and headed the development of
+          LabVIEW software to run it alongside the measurement instruments. The research goal was a magnetic Josephson
+          junction using <span class="nb">α-RuCl<sub>3</sub></span>, a quantum spin liquid candidate.
+        </p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wide { padding: 40px 0 56px; border-top: 1px solid var(--rule); }
+  .wide > h2 { margin-bottom: 12px; }
+  .wide :global(.figure) { border-top: 0; padding-top: 0; }
+  .section > div > article + article { margin-top: 48px; }
+  article h3 { margin-bottom: 8px; }
+  .nb { white-space: nowrap; }
+  article .meta { margin-bottom: 10px; }
+</style>

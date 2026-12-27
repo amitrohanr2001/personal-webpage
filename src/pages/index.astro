@@ -1,119 +1,104 @@
 ---
-import "../styles/global.css";
-import pubs from "../data/publications.json";
-
-const name = "Amit Rohan Rajapurohita";
-const title = "PhD student • Cornell University";
-const email = "ar2428@cornell.edu";
-
-const scholarUrl = "https://scholar.google.com/citations?user=iZfq0m0AAAAJ&hl=en";
-const orcidUrl = "https://orcid.org/0009-0001-9788-1259";
-const linkedinUrl = "https://www.linkedin.com/in/amit-rohan-rajapurohita/";
-const laburl = "https://jena-xing.engineering.cornell.edu"
-const djurl = "https://djena.engineering.cornell.edu"
-
-const latestPub = (pubs?.items?.length ?? 0) > 0 ? pubs.items[0] : null;
-
-// If you add a CV later, place it at: public/cv.pdf
-const cvUrl = "/cv.pdf";
+import Base from "../layouts/Base.astro";
+import FridgeDrawing from "../components/FridgeDrawing.astro";
+import Publication from "../components/Publication.astro";
+import { publications } from "../data/publications";
+import { site } from "../data/site";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name}</title>
-    <meta name="description" content="Professional website for Amit Rohan R: research, projects, publications, and contact." />
-  </head>
+<Base description="Amit Rohan Rajapurohita is a PhD student in Applied Physics at Cornell University working on nitride superconductor-semiconductor devices, resonators, Josephson junctions and qubits.">
+  <div class="hero">
+    <div>
+      <h1>{site.name}</h1>
+      <p class="role">PhD student in Applied Physics, Cornell University</p>
+      <p class="lede">
+        I fabricate and measure superconductor–semiconductor devices, mostly from nitride materials
+        grown by molecular beam epitaxy. The long-term goal is a transmon qubit made from nitrides.
+      </p>
+      <p>
+        I work in the <a href={site.lab}>Jena-Xing Lab</a> with
+        <a href={site.advisor}>Prof. Debdeep Jena</a>. My part runs from nanofabrication to
+        DC and RF measurements at 10 mK.
+      </p>
+      <p class="links">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        {site.cv && <a href={site.cv}>CV</a>}
+        <a href={site.scholar}>Google Scholar</a>
+        <a href={site.linkedin}>LinkedIn</a>
+      </p>
+    </div>
+    <a class="fridge-link" href="/projects#fridge">
+      <FridgeDrawing />
+      <span>See inside the fridge</span>
+    </a>
+  </div>
 
-  <body>
-    <div class="container">
-      <nav class="nav">
-        <div class="brand">{name}</div>
-        <div style="display:flex; gap: 6px; flex-wrap: wrap;">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/publications">Publications</a>
-          <a href="/contact">Contact</a>
-        </div>
-      </nav>
-
-      <header class="card">
-        <h1>{name}</h1>
-        <div class="small">{title}</div>
-        <p style="margin: 12px 0 0;">
-          My projects are on MBE grown nitride superconductor - semiconductor devices with focus on fabrication and measurements.
-          I work in the <a href={laburl} target="_blank" rel="noreferrer">Jena-Xing Lab</a> at Cornell University under the supervision of <a href={djurl} target="_blank" rel="noreferrer">Prof Debdeep Jena</a>.
-          This site highlights my projects, publications, and ways to reach me.
-        </p>
-        <p style="margin: 12px 0 0; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-          <a href={"mailto:" + email}>{email}</a>
-          <span class="small">•</span>
-          <a href={scholarUrl} target="_blank" rel="noreferrer">Google Scholar</a>
-          <span class="small">•</span>
-          <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
-        </p>
-      </header>
-
-      <section>
-        <h2>Research focus</h2>
-        <div class="grid">
-          <div class="card">
-            <ul class="list">
-              <li>Superconducting resonators / Josephson Junctions / transmon qubits</li>
-              <li>Superconductor - semiconductor low noise amplifiers</li>
-              <li>Cryogenic DC + RF measurements</li>
-              <li>Nanofabrication</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      
-      <section>
-        <h2>Latest publication</h2>
-
-        <div class="card">
-          {latestPub ? (
-            <>
-              <b>{latestPub.title}</b>
-              <div class="small">
-                {latestPub.year ?? "Year unknown"}
-                {latestPub.type ? ` • ${latestPub.type}` : ""}
-              </div>
-
-              <div style="margin-top: 10px; display:flex; gap: 10px; flex-wrap: wrap;">
-                {latestPub.doi && (
-                  <a href={`https://doi.org/${latestPub.doi}`} target="_blank" rel="noreferrer">
-                    DOI
-                  </a>
-                )}
-                {latestPub.url && (
-                  <a href={latestPub.url} target="_blank" rel="noreferrer">
-                    Link
-                  </a>
-                )}
-              </div>
-
-              <div style="margin-top: 8px;">
-                <a href="/publications">All publications →</a>
-              </div>
-            </>
-          ) : (
-            <>
-              <p style="margin:0;">No publications found yet.</p>
-
-              <p class="small" style="margin:10px 0 0;">
-                See <a href="/publications">all publications</a>.
-              </p>
-            </>
-          )}
-        </div>
-      </section>
-
-      <div class="footer">
-        © {new Date().getFullYear()} {name}.
+  <section class="section" aria-labelledby="research-h">
+    <h2 id="research-h">Research</h2>
+    <div class="topics">
+      <div>
+        <h3><a href="/projects#resonators">Loss in superconducting resonators</a></h3>
+        <p>How the choice of substrate limits the quality of niobium resonators.</p>
+      </div>
+      <div>
+        <h3><a href="/projects#nitride-qubits">Nitride Josephson junctions and qubits</a></h3>
+        <p>Crystalline nitride superconductors, on the way to a nitride transmon.</p>
+      </div>
+      <div>
+        <h3><a href="/projects#jjfet">Superconductor–semiconductor amplifiers</a></h3>
+        <p>Niobium nitride on gallium nitride, for low-noise amplifiers that work in the cold.</p>
       </div>
     </div>
-  </body>
-</html>
+  </section>
+
+  <section class="section" aria-labelledby="pubs-h">
+    <h2 id="pubs-h">Recent publications</h2>
+    <div>
+      <ul class="pubs">{publications.slice(0, 3).map((p) => <Publication pub={p} />)}</ul>
+      <p><a href="/publications">All publications and talks</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="edu-h">
+    <h2 id="edu-h">Education</h2>
+    <div class="entries">
+      <div class="entry">
+        <span class="when">2023 to now</span>
+        <div>
+          <p><strong>PhD, Applied Physics</strong></p>
+          <p class="meta">Cornell University</p>
+        </div>
+      </div>
+      <div class="entry">
+        <span class="when">2019 to 2023</span>
+        <div>
+          <p><strong>BS, Physics Honors</strong></p>
+          <p class="meta">
+            Purdue University. Minors in Electrical Engineering, Computer Science and
+            Entrepreneurship. SURF fellow, Office of Undergraduate Research scholar, and Junior of
+            the Year scholarship from Physics and Astronomy.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px 72px; align-items: center; padding: 36px 0 64px; }
+  .role { font: 400 1.125rem/1.4 var(--sans); color: var(--ink-2); margin: 12px 0 26px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font: 400 1.0625rem/1.5 var(--sans); }
+  .fridge-link { display: block; text-align: center; font: 600 1rem/1.4 var(--sans); }
+  .fridge-link span { display: inline-block; margin-top: 14px; }
+
+  .topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; }
+  .section > .topics > * + * { margin-top: 0; }
+  .topics h3 { font-size: 1.125rem; line-height: 1.35; }
+  .section > .entries > * + * { margin-top: 0; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 20px 0 44px; }
+    .fridge-link { width: 250px; margin: 0 auto; }
+    .topics { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

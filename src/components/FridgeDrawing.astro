@@ -1,0 +1,205 @@
+---
+// The dilution refrigerator as an SVG. Painted from the bottom up, so each
+// plate covers the top ends of the hardware hanging beneath it.
+import {
+  stages, VIEW, CX, THICK, X, CAN, FEED, rfPath, ry, underside, stageColor, attenuators, type Stage,
+} from "../data/fridge";
+
+interface Props { labels?: boolean; class?: string }
+const { labels = false, class: cls } = Astro.props;
+
+const order = [...stages.keys()].reverse();
+const rodAngles = [215, 325, 145, 35]; // back pair first
+const rods = (lower: Stage) =>
+  rodAngles.map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return { x: CX + lower.rx * 0.9 * Math.cos(a), dy: ry(lower) * 0.9 * Math.sin(a) };
+  });
+
+const arc = (x: number, y: number, rx: number, r: number) =>
+  `M${x - rx} ${y}A${rx} ${r} 0 0 0 ${x + rx} ${y}`;
+const plateSide = (s: Stage) =>
+  `${arc(CX, s.y, s.rx, ry(s))}v${THICK}A${s.rx} ${ry(s)} 0 0 1 ${CX - s.rx} ${s.y + THICK}Z`;
+const drum = (x: number, top: number, bottom: number, r: number, e = r * 0.18) =>
+  `M${x - r} ${top}A${r} ${e} 0 0 1 ${x + r} ${top}V${bottom}A${r} ${e} 0 0 1 ${x - r} ${bottom}Z`;
+const holes = (s: Stage) =>
+  Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * 2 * Math.PI;
+    return { x: CX + s.rx * 0.93 * Math.cos(a), y: s.y + ry(s) * 0.93 * Math.sin(a) };
+  });
+
+const land = (s: Stage) => s.y + ry(s) * 0.35;
+const viewBox = labels ? `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}` : `${VIEW.x} ${VIEW.y} ${2 * (CX - VIEW.x)} ${VIEW.h}`;
+---
+
+<svg class:list={["fridge", cls]} viewBox={viewBox} aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="fr-gold" x1="0" x2="1" y1="0" y2="0.25">
+      <stop offset="0" style="stop-color:var(--gold-lo)" />
+      <stop offset="0.35" style="stop-color:var(--gold-hi)" />
+      <stop offset="0.65" style="stop-color:var(--gold)" />
+      <stop offset="1" style="stop-color:var(--gold-lo)" />
+    </linearGradient>
+    <linearGradient id="fr-steel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color:var(--steel-lo)" />
+      <stop offset="0.35" style="stop-color:var(--steel-hi)" />
+      <stop offset="1" style="stop-color:var(--steel-lo)" />
+    </linearGradient>
+  </defs>
+
+  {labels && stages.map((s) => (
+    <line class="leader" x1={CX + s.rx + 4} x2="464" y1={s.y + THICK / 2} y2={s.y + THICK / 2} />
+  ))}
+
+  {order.map((i) => {
+    const s = stages[i];
+    const next = stages[i + 1];
+    return (
+      <Fragment>
+        {/* Hardware hanging below plate i */}
+        {next && (
+          <g>
+            {rods(next).map((r) => (
+              <line class="rod" x1={r.x} x2={r.x} y1={s.y + r.dy} y2={next.y + r.dy} />
+            ))}
+            {i < 2 && (
+              <g>
+                {[-11, 11].map((dx) => (
+                  <rect x={X.tube + dx - (i ? 4 : 6)} width={i ? 8 : 12} y={s.y} height={next.y - s.y - ry(next) * 0.3} fill="url(#fr-steel)" />
+                ))}
+                <path d={drum(X.tube, next.y - 24, next.y - 8, 23)} fill="url(#fr-gold)" />
+              </g>
+            )}
+            {i < 3 && (
+              <rect x={CX - (i === 2 ? 11 : 14)} width={i === 2 ? 22 : 28} y={s.y} height={next.y - s.y} fill="url(#fr-steel)" />
+            )}
+            {i === 3 && (
+              <g>
+                <path d={drum(CX, s.y + 14, s.y + 52, 27)} fill="url(#fr-steel)" />
+                {[0, 1, 2, 3].map((k) => <ellipse class="coil" cx={CX} cy={s.y + 60 + k * 7} rx="21" ry="5" />)}
+              </g>
+            )}
+            {i === 4 && (
+              <g>
+                <line class="rod" x1={CX} x2={CX} y1={s.y} y2={next.y - 20} />
+                {[0, 1, 2].map((k) => <path d={drum(CX, s.y + 34 + k * 12, s.y + 41 + k * 12, 25)} fill="url(#fr-steel)" />)}
+                <path d={drum(CX, next.y - 20, next.y + 2, 29)} fill="url(#fr-gold)" />
+              </g>
+            )}
+            <g class="dc">
+              {[-3, 0, 3].map((dx) => <line class="wire" x1={X.dc + dx} x2={X.dc + dx} y1={s.y} y2={land(next)} />)}
+              <rect class="anchor" x={X.dc - 9} y={underside(s, X.dc) + 5} width="18" height="15" rx="2" />
+            </g>
+            <g class="rf">
+              <line class="coax" x1={X.rfIn} x2={X.rfIn} y1={s.y} y2={land(next)} />
+              <line class="coax" x1={X.rfOut} x2={X.rfOut} y1={s.y} y2={land(next)} />
+              {i in attenuators && (
+                <rect class="atten" data-atten={i} x={X.rfIn - 8} y={underside(s, X.rfIn) + 8} width="16" height="26" rx="2" />
+              )}
+              {i === 2 && (
+                <g class="hemt">
+                  <rect x={X.rfOut - 16} y={underside(s, X.rfOut) + 8} width="32" height="32" rx="2" />
+                  <path d={`M${X.rfOut - 8} ${underside(s, X.rfOut) + 32}h16l-8-16z`} />
+                </g>
+              )}
+            </g>
+          </g>
+        )}
+
+        {/* Sample space below the mixing chamber */}
+        {!next && (
+          <g>
+            {[-46, 46].map((dx) => <line class="rod" x1={CX + dx} x2={CX + dx} y1={s.y} y2={CAN.top} />)}
+            <g class="dc">
+              {[-3, 0, 3].map((dx) => (
+                <path class="wire" d={`M${X.dc + dx} ${s.y}V${694 - dx}H${CX - 34 + dx}V${CAN.top + 4}`} />
+              ))}
+              <rect class="anchor" x={X.dc - 10} y={underside(s, X.dc) + 8} width="20" height="32" rx="2" />
+            </g>
+            <path d={drum(CX, CAN.top, CAN.bottom - 8, CAN.r, 8)} fill="url(#fr-steel)" />
+            <rect class="window" x={CX - 41} y={CAN.top + 16} width="82" height="76" rx="3" />
+            <g class="rf">
+              <path class="coax" d={`M${X.rfIn} ${s.y}V676H${CX - FEED.half}V${CAN.top + 14}`} />
+              <path class="coax" d={`M${X.rfOut} ${s.y}V686H${CX + FEED.half}V${CAN.top + 14}`} />
+              <rect class="atten" data-atten={i} x={X.rfIn - 8} y={underside(s, X.rfIn) + 8} width="16" height="26" rx="2" />
+              <g class="circ">
+                <circle cx={X.rfOut} cy="656" r="13" />
+                <path d={`M${X.rfOut - 6} 659a7 7 0 1 1 8 4m0 0l5-4m-5 4l5 3`} />
+              </g>
+              <path class="feed" d={`M${CX - FEED.half} ${CAN.top + 14}V${FEED.y}H${CX + FEED.half}V${CAN.top + 14}`} />
+              <path class="meander" d={`M${CX - 26} ${FEED.y + 6}H${CX + 26}v8H${CX - 26}v8H${CX + 26}v8H${CX - 26}v8H${CX + 26}`} />
+            </g>
+            <g class="dc junction">
+              <path d={`M${CX - 26} ${CAN.top + 14}v40h20M${CX - 34} ${CAN.top + 14}v64h62v-24H${CX + 6}`} />
+              <path class="cross" d={`M${CX - 7} ${CAN.top + 47}l14 14m0-14l-14 14`} />
+            </g>
+          </g>
+        )}
+
+        {/* The plate itself */}
+        <g class="plate" data-stage={i} style={`--stage:${stageColor(s.temp)}`}>
+          <path class="edge" d={plateSide(s)} />
+          <ellipse class="face" cx={CX} cy={s.y} rx={s.rx} ry={ry(s)} fill="url(#fr-gold)" />
+          {holes(s).map((h) => <ellipse class="hole" cx={h.x} cy={h.y} rx="2.6" ry="1.2" />)}
+          {[X.rfIn, X.rfOut].map((x) => <ellipse class="port" cx={x} cy={land(s)} rx="10" ry="4" />)}
+          <ellipse class="port" cx={X.dc} cy={land(s)} rx="11" ry="4" />
+        </g>
+      </Fragment>
+    );
+  })}
+
+  {/* On top of the room-temperature plate */}
+  <g>
+    <path d={drum(X.tube, 24, 72, 24)} fill="url(#fr-steel)" />
+    <rect x={X.tube - 32} y="8" width="64" height="24" rx="4" fill="url(#fr-steel)" />
+    <path d={drum(CX, 14, 78, 17)} fill="url(#fr-steel)" />
+    <ellipse class="bore" cx={CX} cy="14" rx="12" ry="3" />
+    <g class="rf">
+      {[X.rfIn, X.rfOut].map((x) => (
+        <Fragment>
+          <line class="coax" x1={x} x2={x} y1="34" y2={land(stages[0])} />
+          <rect class="plug" x={x - 6} y="60" width="12" height="16" rx="1.5" />
+        </Fragment>
+      ))}
+    </g>
+    <g class="dc">
+      {[-3, 0, 3].map((dx) => <line class="wire" x1={X.dc + dx} x2={X.dc + dx} y1="38" y2={land(stages[0])} />)}
+      <rect class="plug" x={X.dc - 10} y="62" width="20" height="16" rx="1.5" />
+    </g>
+  </g>
+
+  {labels && (
+    <g>
+      <path class="route" d={`M${rfPath.map((p) => p.join(" ")).join("L")}`} />
+      <g class="pulse" style="display:none"><circle class="halo" r="17" /><circle class="core" r="7" /></g>
+    </g>
+  )}
+</svg>
+
+<style>
+  .fridge { display: block; width: 100%; height: auto; }
+  .leader { stroke: var(--control); stroke-width: 1; }
+  .rod { stroke: var(--steel); stroke-width: 5; }
+  .coil { fill: none; stroke: var(--gold-lo); stroke-width: 3; }
+  .edge { fill: var(--stage); }
+  .hole { fill: var(--gold-lo); }
+  .port { fill: var(--gold-lo); }
+  .bore { fill: var(--steel-lo); }
+  .plug { fill: var(--gold); stroke: var(--gold-lo); }
+  .coax { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; }
+  .wire { fill: none; stroke: var(--steel-lo); stroke-width: 1.5; }
+  .anchor { fill: var(--gold); stroke: var(--gold-lo); }
+  .atten { fill: var(--steel-hi); stroke: var(--steel-lo); stroke-width: 1.5; }
+  .hemt rect { fill: var(--gold-hi); stroke: var(--gold-lo); stroke-width: 1.5; }
+  .hemt path { fill: var(--accent); }
+  .circ circle { fill: var(--steel-hi); stroke: var(--steel-lo); stroke-width: 1.5; }
+  .circ path { fill: none; stroke: #16202a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .window { fill: var(--paper); stroke: var(--steel-lo); stroke-width: 1.5; }
+  .feed { fill: none; stroke: var(--accent); stroke-width: 4; }
+  .meander { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linejoin: round; }
+  .junction path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  .junction { display: none; }
+  .route { fill: none; stroke: none; }
+  .halo { fill: var(--accent); opacity: 0.3; }
+  .core { fill: var(--accent); stroke: var(--paper); stroke-width: 2.5; }
+</style>

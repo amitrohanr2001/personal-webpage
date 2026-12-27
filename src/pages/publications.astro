@@ -1,58 +1,43 @@
 ---
-import "../styles/global.css";
-import pubs from "../data/publications.json";
-
-const name = "Amit Rohan Rajapurohita";
-const scholarUrl = "https://scholar.google.com/citations?user=iZfq0m0AAAAJ&hl=en";
-const orcidUrl = "https://orcid.org/0009-0001-9788-1259";
+import Base from "../layouts/Base.astro";
+import Publication from "../components/Publication.astro";
+import { publications } from "../data/publications";
+import { talks } from "../data/talks";
+import { site } from "../data/site";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Publications • {name}</title>
-    <meta name="description" content="Publications for Amit Rohan Rajapurohita (auto-synced from ORCID)." />
-  </head>
+<Base title="Publications" description="Publications and talks by Amit Rohan Rajapurohita.">
+  <div class="page-head">
+    <h1>Publications and talks</h1>
+    <p>
+      The paper list updates itself from <a href={site.orcid}>ORCID</a>. Citations are on
+      <a href={site.scholar}>Google Scholar</a>.
+    </p>
+  </div>
 
-  <body>
-    <div class="container">
-      <nav class="nav">
-        <div class="brand">{name}</div>
-        <div style="display:flex; gap: 6px; flex-wrap: wrap;">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/publications">Publications</a>
-          <a href="/contact">Contact</a>
-        </div>
-      </nav>
-
-      <h1>Publications</h1>
-
-      <div class="grid" style="margin-top: 16px;">
-        {pubs.items.map((p) => (
-          <div class="card">
-            <b>{p.title}</b>
-            <div class="small">
-              {p.year ?? "Year unknown"}{p.type ? ` • ${p.type}` : ""}
-            </div>
-
-            <div style="margin-top: 10px; display:flex; gap: 10px; flex-wrap: wrap;">
-              {p.doi && <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noreferrer">DOI</a>}
-              {p.url && <a href={p.url} target="_blank" rel="noreferrer">Link</a>}
-            </div>
-          </div>
-        ))}
-      </div>
-
-
-      <div class="card" style="margin-top: 16px">
-        <p class="small" style="margin: 0px;">
-          Auto-synced from <a href={orcidUrl} target="_blank" rel="noreferrer">ORCID</a>.  
-          Also on <a href={scholarUrl} target="_blank" rel="noreferrer">Google Scholar</a>.
-        </p>
-        <p class="small" style="margin: 10px 0 0;">Total: {pubs.count}</p>
-      </div>
+  <section class="section" aria-labelledby="papers-h">
+    <h2 id="papers-h">Papers</h2>
+    <div>
+      <ul class="pubs">{publications.map((p) => <Publication pub={p} />)}</ul>
     </div>
-  </body>
-</html>
+  </section>
+
+  <section class="section" aria-labelledby="talks-h">
+    <h2 id="talks-h">Selected talks</h2>
+    <div class="entries">
+      {talks.map((t) => (
+        <div class="entry">
+          <span class="when">{t.date}</span>
+          <div>
+            <p>{t.title}</p>
+            <p class="meta">{t.kind}, {t.venue}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section > .entries > * + * { margin-top: 0; }
+</style>

@@ -1,0 +1,188 @@
+---
+import FridgeDrawing from "./FridgeDrawing.astro";
+import { stages, VIEW, THICK, attenuators, formatTemp, stageColor } from "../data/fridge";
+
+const start = 5;
+const ticks = [-4, -2, 0, 2, 4];
+const axis = { lo: -5, hi: 4 };
+const pos = (exp: number) => ((exp - axis.lo) / (axis.hi - axis.lo)) * 100;
+const rows = [0, 2, 4, 5];
+const sup = (n: number) => (n === 0 ? "1" : `10<sup>${n < 0 ? "−" : ""}${Math.abs(n)}</sup>`);
+---
+
+<figure class="figure explorer" data-fridge data-mode="rf">
+  <div class="bar">
+    <button type="button" class="primary" data-cooldown>Run a cooldown</button>
+    <button type="button" data-send>Send a microwave pulse</button>
+    <fieldset class="lines">
+      <legend>Show wiring for</legend>
+      <label><input type="radio" name="line" value="rf" checked /><span>RF</span></label>
+      <label><input type="radio" name="line" value="dc" /><span>DC</span></label>
+    </fieldset>
+  </div>
+  <p class="status" data-status role="status">Pick a stage, or run the fridge.</p>
+
+  <div class="cols">
+    <div class="stack">
+      <FridgeDrawing labels />
+      <div class="tabs" role="tablist" aria-label="Fridge stages" aria-orientation="vertical">
+        {stages.map((s, i) => (
+          <button
+            type="button" role="tab" id={`tab-${s.id}`} aria-controls={`stage-${s.id}`}
+            aria-selected={i === start ? "true" : "false"} tabindex={i === start ? 0 : -1}
+            data-tab={i}
+            style={`top:${((s.y + THICK / 2 - VIEW.y) / VIEW.h) * 100}%;--stage:${stageColor(s.temp)}`}
+          >
+            <span class="t" data-temp={i}>{formatTemp(s.temp)}</span>
+            <span class="n">{s.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="read">
+      <div class="panels">
+        {stages.map((s, i) => (
+          <div
+            class:list={["panel", { on: i === start }]} role="tabpanel"
+            id={`stage-${s.id}`} aria-labelledby={`tab-${s.id}`} data-panel={i}
+            style={`--stage:${stageColor(s.temp)}`}
+          >
+            <h3>{s.name}</h3>
+            <p class="big" data-temp={i}>{formatTemp(s.temp)}</p>
+            <p>{s.about}</p>
+            {s.mine && <p class="mine">{s.mine}</p>}
+          </div>
+        ))}
+      </div>
+
+      <div class="line-info" data-for="rf">
+        <p class="plot-title">Thermal photons on the input line at 6 GHz</p>
+        <p class="hint">Attenuators swap hot noise for cold. Change them and see what reaches the device.</p>
+        <div class="noise">
+          {rows.map((i) => (
+            <div class="row" data-row={i}>
+              <span class="who">{stages[i].name}</span>
+              {i in attenuators ? (
+                <select data-db={i} aria-label={`Attenuation at the ${stages[i].name.toLowerCase()}`}>
+                  {[0, 10, 20, 30].map((db) => (
+                    <option value={db} selected={db === attenuators[i]}>{db === 0 ? "none" : `${db} dB`}</option>
+                  ))}
+                </select>
+              ) : <span class="who dim">source</span>}
+              <span class="track">
+                {ticks.map((t) => <i class:list={{ one: t === 0 }} style={`left:${pos(t)}%`} />)}
+                <b data-dot={i} />
+              </span>
+              <output class="val" data-n={i} />
+            </div>
+          ))}
+          <div class="row axis" aria-hidden="true">
+            <span class="track">
+              {ticks.map((t) => <span style={`left:${pos(t)}%`} set:html={sup(t)} />)}
+            </span>
+          </div>
+        </div>
+        <p class="verdict" data-verdict />
+      </div>
+
+      <div class="line-info" data-for="dc">
+        <p class="plot-title">DC lines</p>
+        <p>
+          Twisted pairs carry bias currents down and voltages back. Each pair is clamped to every
+          plate so that it arrives cold, then filtered at the mixing chamber to keep stray
+          high-frequency noise away from the device.
+        </p>
+        <p>
+          I use lines like these for transport measurements on Josephson junctions, HEMTs and
+          resonant tunneling diodes.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    A simplified drawing with typical temperatures and attenuations, not readings from one
+    particular run. Photon numbers are calculated from the Bose–Einstein distribution and the
+    attenuation you choose. A real cooldown takes about a day.
+  </figcaption>
+</figure>
+
+<script>
+  import "../scripts/fridge";
+</script>
+
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .lines { display: flex; align-items: center; border: 0; margin: 0 0 0 auto; padding: 0; }
+  .lines legend { float: left; padding: 0 12px 0 0; color: var(--ink-2); }
+  .lines label { position: relative; }
+  .lines input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .lines span { display: block; padding: 9px 18px; border: 1px solid var(--control); font-weight: 600; line-height: 1.2; }
+  .lines label:first-of-type span { border-radius: 4px 0 0 4px; border-right: 0; }
+  .lines label:last-of-type span { border-radius: 0 4px 4px 0; }
+  .lines input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .lines input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .status { margin: 14px 0 0; min-height: 1.5em; color: var(--ink-2); max-width: none; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px 44px; margin-top: 18px; align-items: start; }
+  .stack { position: relative; }
+
+  .tabs button {
+    position: absolute; left: 73.6%; width: 26.4%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 1px; text-align: left;
+    padding: 6px 4px 6px 12px; border: 0; border-left: 4px solid var(--stage); border-radius: 0;
+    background: none; line-height: 1.2;
+  }
+  .tabs button:hover { background: var(--wash); }
+  .tabs button[aria-selected="true"] { background: var(--wash); }
+  .tabs .t { font-size: 1.125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tabs .n { font-weight: 400; font-size: 0.9375rem; color: var(--ink-2); }
+  .tabs button[aria-selected="true"] .n { color: var(--ink); }
+
+  .panels { display: grid; }
+  .panel { grid-area: 1 / 1; visibility: hidden; }
+  .panel.on { visibility: visible; }
+  .panel h3 { font: 600 1rem/1.3 var(--sans); color: var(--ink-2); }
+  .panel p { margin: 0 0 0.7em; }
+  .panel .big { font-size: 2.75rem; font-weight: 600; line-height: 1.15; margin: 2px 0 10px; letter-spacing: -0.01em; }
+  .panel .big::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 8px; background: var(--stage); }
+  .panel .mine { font-weight: 600; }
+
+  .line-info { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .hint { margin: 0 0 12px; color: var(--ink-2); }
+  [data-mode="rf"] .line-info[data-for="dc"], [data-mode="dc"] .line-info[data-for="rf"] { display: none; }
+
+  .row { display: grid; grid-template-columns: 7.6rem 5.2rem minmax(0, 1fr) 3.6rem; align-items: center; column-gap: 12px; height: 44px; }
+  .row .who { line-height: 1.2; }
+  .row .dim { color: var(--ink-2); }
+  .row select { width: 100%; padding: 6px 4px 6px 8px; }
+  .row .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 100%; }
+  .track i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+  .track i.one { width: 0; background: none; border-left: 1.5px dashed var(--ink-2); }
+  .track b { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
+  .axis { height: 24px; font-size: 0.8125rem; color: var(--ink-2); }
+  .axis .track { grid-column: 3; }
+  .axis .track span { position: absolute; top: 4px; transform: translateX(-50%); }
+  .verdict { margin-top: 12px; }
+
+  /* Wiring in the drawing follows the RF / DC choice. */
+  .explorer :global(.rf), .explorer :global(.dc) { transition: opacity 0.2s; }
+  .explorer[data-mode="rf"] :global(.dc), .explorer[data-mode="dc"] :global(.rf) { opacity: 0.22; }
+  .explorer[data-mode="dc"] :global(.wire) { stroke: var(--accent); }
+  .explorer[data-mode="dc"] :global(.feed), .explorer[data-mode="dc"] :global(.meander) { display: none; }
+  .explorer[data-mode="dc"] :global(.junction) { display: inline; }
+  .explorer :global(.plate) { cursor: pointer; }
+  .explorer :global(.plate.on .face), .explorer :global(.plate:hover .face) { stroke: var(--ink); stroke-width: 1.5; }
+
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .lines { margin-left: 0; }
+    .tabs button { padding: 4px 0 4px 8px; }
+    .tabs .t { font-size: 1rem; }
+    .tabs .n { font-size: 0.8125rem; }
+    .axis .track span:nth-child(even) { display: none; }
+    .row { grid-template-columns: 5.4rem 4.9rem minmax(0, 1fr) 3.1rem; column-gap: 8px; }
+  }
+</style>

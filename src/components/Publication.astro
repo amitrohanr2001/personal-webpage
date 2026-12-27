@@ -1,0 +1,24 @@
+---
+import { titleHtml, type Publication } from "../data/publications";
+
+interface Props { pub: Publication }
+const { pub } = Astro.props;
+const authors = pub.authors ?? [];
+const isMe = (a: string) => a.endsWith("Rajapurohita");
+const link = pub.doi ? `https://doi.org/${pub.doi}` : pub.url;
+const where = [pub.volume, pub.article].filter(Boolean).join(", ");
+---
+
+<li class="pub">
+  <a class="pub-title" href={link || undefined} set:html={titleHtml(pub.title)} />
+  {authors.length > 0 && (
+    <p class="pub-authors">
+      {authors.map((a, i) => (
+        <Fragment>{i > 0 && ", "}{isMe(a) ? <strong>{a}</strong> : a}</Fragment>
+      ))}
+    </p>
+  )}
+  <p class="pub-where">
+    {pub.journal && <cite>{pub.journal}</cite>}{where && ` ${where}`}{pub.year && ` (${pub.year})`}
+  </p>
+</li>

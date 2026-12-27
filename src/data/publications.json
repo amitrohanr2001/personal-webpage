@@ -8,21 +8,63 @@
       "year": 2026,
       "type": "journal-article",
       "doi": "10.1063/5.0312575",
-      "url": "https://doi.org/10.1063/5.0312575"
+      "url": "https://doi.org/10.1063/5.0312575",
+      "journal": "Applied Physics Letters",
+      "volume": "128",
+      "article": "042602",
+      "authors": [
+        "Anand Ithepalli",
+        "Saumya Vashishtha",
+        "Naomi Pieczulewski",
+        "Qiao Liu",
+        "Amit Rohan Rajapurohita",
+        "Matthew Barone",
+        "Darrell Schlom",
+        "David A. Muller",
+        "Huili Grace Xing",
+        "Debdeep Jena"
+      ]
     },
     {
       "title": "Structural, electronic, and superconducting properties of MBE-grown tantalum nitride films on c-plane sapphire",
       "year": 2025,
       "type": "journal-article",
       "doi": "10.1063/5.0267713",
-      "url": "https://doi.org/10.1063/5.0267713"
+      "url": "https://doi.org/10.1063/5.0267713",
+      "journal": "Applied Physics Letters",
+      "volume": "126",
+      "article": "222601",
+      "authors": [
+        "Anand Ithepalli",
+        "Amit Rohan Rajapurohita",
+        "Arjan Singh",
+        "Rishabh Singh",
+        "John Wright",
+        "Farhan Rana",
+        "Valla Fatemi",
+        "Huili (Grace) Xing",
+        "Debdeep Jena"
+      ]
     },
     {
       "title": "Tuning the Resistance of a VO<sub>2</sub> Junction by Focused Laser Beam and Atomic Force Microscopy",
       "year": 2025,
       "type": "journal-article",
       "doi": "10.1002/aelm.202400249",
-      "url": "https://doi.org/10.1002/aelm.202400249"
+      "url": "https://doi.org/10.1002/aelm.202400249",
+      "journal": "Advanced Electronic Materials",
+      "volume": "11",
+      "article": "2400249",
+      "authors": [
+        "Zhuoqun Fang",
+        "Melissa Alzate-Banguero",
+        "Amit R. Rajapurohita",
+        "Forrest Simmons",
+        "Erica W. Carlson",
+        "Zhuoying Chen",
+        "Lionel Aigouy",
+        "Alexandre Zimmers"
+      ]
     }
   ]
 }

@@ -1,0 +1,64 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props { title?: string; description: string }
+const { title, description } = Astro.props;
+
+const pages = [
+  { href: "/", label: "Home" },
+  { href: "/projects", label: "Projects" },
+  { href: "/publications", label: "Publications" },
+  { href: "/contact", label: "Contact" },
+];
+const here = Astro.url.pathname.replace(/\/$/, "") || "/";
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap"
+    />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="container">
+      <header class="site-head">
+        <a class="brand" href="/">{site.name}</a>
+        <nav aria-label="Main">
+          {pages.map((p) => (
+            <a href={p.href} aria-current={here === p.href ? "page" : undefined}>{p.label}</a>
+          ))}
+        </nav>
+      </header>
+
+      <main id="main"><slot /></main>
+
+      <footer class="site-foot">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span class="foot-links">
+          <a href={`mailto:${site.email}`}>Email</a>
+          <a href={site.scholar}>Google Scholar</a>
+          <a href={site.orcid}>ORCID</a>
+          <a href={site.linkedin}>LinkedIn</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
